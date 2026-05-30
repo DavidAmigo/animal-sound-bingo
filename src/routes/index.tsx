@@ -36,6 +36,16 @@ import conejoAudio from "@/assets/audios/conejo.mp3";
 import delfinAudio from "@/assets/audios/delfin.mp3";
 import elefanteAudio from "@/assets/audios/elefante.mp3";
 import erizoAudio from "@/assets/audios/erizo.mp3";
+import gatoAudio from "@/assets/audios/gato.mp3";
+import jirafaAudio from "@/assets/audios/jirafa.mp3";
+import koalaAudio from "@/assets/audios/koala.mp3";
+import leonAudio from "@/assets/audios/leon.mp3";
+import mariposaAudio from "@/assets/audios/mariposa.mp3";
+import monoAudio from "@/assets/audios/mono.mp3";
+import pandaAudio from "@/assets/audios/panda.mp3";
+import pinguinoAudio from "@/assets/audios/pinguino.mp3";
+import ratonAudio from "@/assets/audios/raton.mp3";
+import serpienteAudio from "@/assets/audios/serpiente.mp3";
 import inicioAudio from "@/assets/audios/inicio.mp3";
 
 // Cartones (solo carga interna, no se muestran)
@@ -70,17 +80,17 @@ const animales: Animal[] = [
   { id: "delfin", nombre: "Delfín", img: delfinImg, audio: delfinAudio, revealTime: 22.79 },
   { id: "elefante", nombre: "Elefante", img: elefanteImg, audio: elefanteAudio, revealTime: 32.3 },
   { id: "erizo", nombre: "Erizo", img: erizoImg, audio: erizoAudio, revealTime: 23.6 },
-  { id: "gato", nombre: "Gato", img: gatoImg },
-  { id: "jirafa", nombre: "Jirafa", img: jirafaImg },
-  { id: "koala", nombre: "Koala", img: koalaImg },
-  { id: "leon", nombre: "León", img: leonImg },
-  { id: "mariposa", nombre: "Mariposa", img: mariposaImg },
-  { id: "mono", nombre: "Mono", img: monoImg },
-  { id: "panda", nombre: "Panda", img: pandaImg },
+  { id: "gato", nombre: "Gato", img: gatoImg, audio: gatoAudio, revealTime: 0 },
+  { id: "jirafa", nombre: "Jirafa", img: jirafaImg, audio: jirafaAudio, revealTime: 0 },
+  { id: "koala", nombre: "Koala", img: koalaImg, audio: koalaAudio, revealTime: 0 },
+  { id: "leon", nombre: "León", img: leonImg, audio: leonAudio, revealTime: 0 },
+  { id: "mariposa", nombre: "Mariposa", img: mariposaImg, audio: mariposaAudio, revealTime: 0 },
+  { id: "mono", nombre: "Mono", img: monoImg, audio: monoAudio, revealTime: 0 },
+  { id: "panda", nombre: "Panda", img: pandaImg, audio: pandaAudio, revealTime: 0 },
   { id: "perro", nombre: "Perro", img: perroImg },
-  { id: "pinguino", nombre: "Pingüino", img: pinguinoImg },
-  { id: "raton", nombre: "Ratón", img: ratonImg },
-  { id: "serpiente", nombre: "Serpiente", img: serpienteImg },
+  { id: "pinguino", nombre: "Pingüino", img: pinguinoImg, audio: pinguinoAudio, revealTime: 0 },
+  { id: "raton", nombre: "Ratón", img: ratonImg, audio: ratonAudio, revealTime: 0 },
+  { id: "serpiente", nombre: "Serpiente", img: serpienteImg, audio: serpienteAudio, revealTime: 0 },
   { id: "tortuga", nombre: "Tortuga", img: tortugaImg },
 ];
 
