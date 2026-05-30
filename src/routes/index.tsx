@@ -122,8 +122,10 @@ function Index() {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.ontimeupdate = null;
+      audioRef.current.onended = null;
       audioRef.current = null;
     }
+    setIsPlaying(false);
   };
 
   const iniciarBingo = () => {
@@ -135,7 +137,8 @@ function Index() {
     setRevealed(false);
     const a = new Audio(inicioAudio);
     audioRef.current = a;
-    a.play().catch(() => {});
+    a.onended = () => setIsPlaying(false);
+    a.play().then(() => setIsPlaying(true)).catch(() => {});
   };
 
   const siguienteAnimal = () => {
@@ -159,7 +162,8 @@ function Index() {
           );
         }
       };
-      a.play().catch(() => {});
+      a.onended = () => setIsPlaying(false);
+      a.play().then(() => setIsPlaying(true)).catch(() => {});
     } else {
       setRevealed(true);
       setRevealedList((list) =>
