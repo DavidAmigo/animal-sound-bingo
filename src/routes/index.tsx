@@ -214,6 +214,7 @@ function Index() {
     if (pick.audio) {
       const a = new Audio(pick.audio);
       audioRef.current = a;
+      setSongPlaying(true);
       const reveal = pick.revealTime ?? 0;
       let done = false;
       a.ontimeupdate = () => {
@@ -225,8 +226,11 @@ function Index() {
           );
         }
       };
-      a.onended = () => setIsPlaying(false);
-      a.play().then(() => setIsPlaying(true)).catch(() => {});
+      a.onended = () => {
+        setIsPlaying(false);
+        setSongPlaying(false);
+      };
+      a.play().then(() => setIsPlaying(true)).catch(() => setSongPlaying(false));
     } else {
       setRevealed(true);
       setRevealedList((list) =>
