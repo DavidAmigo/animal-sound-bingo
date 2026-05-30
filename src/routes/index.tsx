@@ -168,6 +168,7 @@ function Index() {
   const [started, setStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [songPlaying, setSongPlaying] = useState(false);
 
   const remaining = conAudio.filter((a) => !called.some((c) => c.id === a.id));
 
@@ -187,6 +188,7 @@ function Index() {
       audioRef.current = null;
     }
     setIsPlaying(false);
+    setSongPlaying(false);
   };
 
   const iniciarBingo = () => {
@@ -212,6 +214,7 @@ function Index() {
     if (pick.audio) {
       const a = new Audio(pick.audio);
       audioRef.current = a;
+      setSongPlaying(true);
       const reveal = pick.revealTime ?? 0;
       let done = false;
       a.ontimeupdate = () => {
@@ -223,8 +226,11 @@ function Index() {
           );
         }
       };
-      a.onended = () => setIsPlaying(false);
-      a.play().then(() => setIsPlaying(true)).catch(() => {});
+      a.onended = () => {
+        setIsPlaying(false);
+        setSongPlaying(false);
+      };
+      a.play().then(() => setIsPlaying(true)).catch(() => setSongPlaying(false));
     } else {
       setRevealed(true);
       setRevealedList((list) =>
@@ -299,7 +305,7 @@ function Index() {
             color="green"
             icon="🎲"
             onClick={siguienteAnimal}
-            disabled={!started || remaining.length === 0}
+            disabled={!started || remaining.length === 0 || songPlaying}
           >
             Siguiente
           </FunButton>
@@ -318,21 +324,21 @@ function Index() {
       </header>
 
       {/* ZONA CENTRAL: panel principal (flex-1, ocupa todo el alto disponible) */}
-      <main className="flex-1 min-h-0 w-full px-3 py-2 flex items-stretch justify-center">
+      <main className="flex-1 min-h-0 w-full px-2 py-1 flex items-stretch justify-center">
         <div className="w-full max-w-3xl flex">
           <div
-            className="relative rounded-[2rem] p-2 sm:p-3 w-full flex"
+            className="relative rounded-[1.5rem] p-1.5 w-full flex"
             style={{
               background: "linear-gradient(180deg, #ffb84d 0%, #ff9a2e 100%)",
               boxShadow:
-                "0 8px 0 rgba(194,65,12,0.5), 0 16px 32px rgba(0,0,0,0.25)",
+                "0 6px 0 rgba(194,65,12,0.5), 0 12px 24px rgba(0,0,0,0.25)",
             }}
           >
             <div
-              className="relative rounded-[1.6rem] bg-gradient-to-b from-[#fff8d6] to-[#ffe9a8] p-3 sm:p-5 w-full flex flex-col"
+              className="relative rounded-[1.2rem] bg-gradient-to-b from-[#fff8d6] to-[#ffe9a8] p-2 sm:p-3 w-full flex flex-col"
               style={{
-                outline: "3px dashed rgba(255,255,255,0.95)",
-                outlineOffset: "-10px",
+                outline: "2px dashed rgba(255,255,255,0.95)",
+                outlineOffset: "-6px",
                 boxShadow: "inset 0 0 0 2px rgba(234,88,12,0.25)",
               }}
             >
@@ -405,13 +411,13 @@ function Index() {
               </div>
 
               {/* Contador */}
-              <div className="flex-none mt-2 flex justify-center">
+              <div className="flex-none mt-1 flex justify-center">
                 <div
-                  className="flex items-center gap-2 rounded-full border-b-4 border-purple-700 bg-gradient-to-b from-purple-400 to-purple-600 px-4 py-1.5 text-white font-extrabold shadow-lg text-sm sm:text-base"
+                  className="flex items-center gap-1 rounded-full border-b-2 border-purple-700 bg-gradient-to-b from-purple-400 to-purple-600 px-2.5 py-0.5 text-white font-extrabold shadow text-[11px] sm:text-xs"
                   style={{ textShadow: "1px 1px 0 rgba(0,0,0,0.3)" }}
                 >
-                  <span className="text-yellow-300 text-lg">⭐</span>
-                  {called.length} / {conAudio.length} CANTADOS
+                  <span className="text-yellow-300 text-xs">⭐</span>
+                  {called.length} / {conAudio.length}
                 </div>
               </div>
             </div>
