@@ -234,11 +234,14 @@ function Index() {
           </p>
         </Card>
 
-        {/* Historial */}
-        {called.length > 0 && revealed && (
+        {/* Historial permanente de animales revelados */}
+        {revealedList.length > 0 && (
           <section>
             <h2 className="mb-3 text-center text-xl font-semibold">
-              Animales ya cantados
+              Animales ya cantados ({revealedList.length})
+            </h2>
+            <div className="flex flex-wrap justify-center gap-3">
+              {revealedList.map((a) => (
             </h2>
             <div className="flex flex-wrap justify-center gap-3">
               {called.map((a) => (
