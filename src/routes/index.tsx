@@ -369,7 +369,9 @@ function Index() {
                 </div>
               </div>
             </div>
+            </div>
           </div>
+
 
           {/* Historial */}
           {revealedList.length > 0 && (
