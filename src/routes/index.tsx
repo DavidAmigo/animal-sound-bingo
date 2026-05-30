@@ -90,7 +90,7 @@ const animales: Animal[] = [
   { id: "mono", nombre: "Mono", img: monoImg, audio: monoAudio, revealTime: 29 },
   { id: "panda", nombre: "Panda", img: pandaImg, audio: pandaAudio, revealTime: 32 },
   { id: "perro", nombre: "Perro", img: perroImg, audio: perroAudio, revealTime: 29 },
-  { id: "pinguino", nombre: "Pingüino", img: pinguinoImg, audio: pinguinoAudio, revealTime: 39 },
+  { id: "pinguino", nombre: "Pingüino", img: pinguinoImg, audio: pinguinoAudio, revealTime: 40 },
   { id: "raton", nombre: "Ratón", img: ratonImg, audio: ratonAudio, revealTime: 23 },
   { id: "serpiente", nombre: "Serpiente", img: serpienteImg, audio: serpienteAudio, revealTime: 34 },
   { id: "tortuga", nombre: "Tortuga", img: tortugaImg, audio: tortugaAudio, revealTime: 32 },
