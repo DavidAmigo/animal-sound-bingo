@@ -236,19 +236,46 @@ function Index() {
       }}
     >
       <div className="min-h-screen w-full bg-gradient-to-b from-sky-300/0 via-sky-200/10 to-yellow-100/40">
-        <header className="pt-6 pb-2 text-center">
+        <header className="pt-6 pb-2 text-center px-2">
           <h1
-            className="text-4xl sm:text-6xl font-black uppercase tracking-wide"
+            className="inline-block whitespace-nowrap font-black uppercase leading-none"
             style={{
-              fontFamily: '"Baloo 2", "Fredoka", system-ui, sans-serif',
-              color: "#ffffff",
-              textShadow:
-                "3px 3px 0 #6d28d9, -2px -2px 0 #6d28d9, 2px -2px 0 #6d28d9, -2px 2px 0 #6d28d9, 0 6px 0 rgba(0,0,0,0.25)",
+              fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
+              fontSize: "clamp(1.6rem, 7vw, 4.5rem)",
+              letterSpacing: "0.04em",
+              WebkitTextStroke: "3px #ffffff",
+              filter:
+                "drop-shadow(3px 4px 0 rgba(109,40,217,0.85)) drop-shadow(0 6px 10px rgba(0,0,0,0.25))",
             }}
           >
-            🎶 Bingo Musical 🎶
+            {"BINGO MUSICAL DE ANIMALES".split("").map((ch, i) => {
+              const palette = [
+                "#ef4444", // red
+                "#f97316", // orange
+                "#facc15", // yellow
+                "#22c55e", // green
+                "#06b6d4", // cyan
+                "#3b82f6", // blue
+                "#a855f7", // purple
+                "#ec4899", // pink
+              ];
+              if (ch === " ") return <span key={i}>&nbsp;</span>;
+              return (
+                <span
+                  key={i}
+                  style={{
+                    color: palette[i % palette.length],
+                    display: "inline-block",
+                    transform: `rotate(${(i % 2 === 0 ? -1 : 1) * 3}deg)`,
+                  }}
+                >
+                  {ch}
+                </span>
+              );
+            })}
           </h1>
         </header>
+
 
         <main className="container mx-auto space-y-6 px-4 py-6">
           {/* Botones */}
