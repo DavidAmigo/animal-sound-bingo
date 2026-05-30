@@ -97,6 +97,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const conAudio = useMemo(() => animales.filter((a) => a.audio), []);
   const [called, setCalled] = useState<Animal[]>([]);
+  const [revealedList, setRevealedList] = useState<Animal[]>([]);
   const [current, setCurrent] = useState<Animal | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [started, setStarted] = useState(false);
@@ -116,6 +117,7 @@ function Index() {
     stopAudio();
     setStarted(true);
     setCalled([]);
+    setRevealedList([]);
     setCurrent(null);
     setRevealed(false);
     const a = new Audio(inicioAudio);
@@ -134,18 +136,29 @@ function Index() {
       const a = new Audio(pick.audio);
       audioRef.current = a;
       const reveal = pick.revealTime ?? 0;
+      let done = false;
       a.ontimeupdate = () => {
-        if (a.currentTime >= reveal) setRevealed(true);
+        if (!done && a.currentTime >= reveal) {
+          done = true;
+          setRevealed(true);
+          setRevealedList((list) =>
+            list.some((x) => x.id === pick.id) ? list : [...list, pick],
+          );
+        }
       };
       a.play().catch(() => {});
     } else {
       setRevealed(true);
+      setRevealedList((list) =>
+        list.some((x) => x.id === pick.id) ? list : [...list, pick],
+      );
     }
   };
 
   const reiniciar = () => {
     stopAudio();
     setCalled([]);
+    setRevealedList([]);
     setCurrent(null);
     setRevealed(false);
     setStarted(false);
