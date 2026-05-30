@@ -229,112 +229,110 @@ function Index() {
 
   return (
     <div
-      className="min-h-screen w-full bg-cover bg-center bg-no-repeat"
+      className="h-screen w-screen overflow-hidden bg-cover bg-center bg-no-repeat flex flex-col"
       style={{
         backgroundImage: `url(${fondoBingo})`,
         backgroundColor: "#7ec8ee",
       }}
     >
-      <div className="min-h-screen w-full bg-gradient-to-b from-sky-300/0 via-sky-200/10 to-yellow-100/40">
-        <header className="pt-6 pb-2 text-center px-2">
-          <h1
-            className="inline-block whitespace-nowrap font-black uppercase leading-none"
+      {/* CABECERA: título + botones (~15-20%) */}
+      <header className="flex-none px-3 pt-2 pb-2 flex flex-col items-center gap-2">
+        <h1
+          className="inline-block whitespace-nowrap font-black uppercase leading-none"
+          style={{
+            fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
+            fontSize: "clamp(1.2rem, 4.2vw, 2.8rem)",
+            letterSpacing: "0.04em",
+            WebkitTextStroke: "2.5px #ffffff",
+            filter:
+              "drop-shadow(2px 3px 0 rgba(109,40,217,0.85)) drop-shadow(0 4px 8px rgba(0,0,0,0.25))",
+          }}
+        >
+          {"BINGO MUSICAL DE ANIMALES".split("").map((ch, i) => {
+            const palette = [
+              "#ef4444",
+              "#f97316",
+              "#facc15",
+              "#22c55e",
+              "#06b6d4",
+              "#3b82f6",
+              "#a855f7",
+              "#ec4899",
+            ];
+            if (ch === " ") return <span key={i}>&nbsp;</span>;
+            return (
+              <span
+                key={i}
+                style={{
+                  color: palette[i % palette.length],
+                  display: "inline-block",
+                  transform: `rotate(${(i % 2 === 0 ? -1 : 1) * 3}deg)`,
+                }}
+              >
+                {ch}
+              </span>
+            );
+          })}
+        </h1>
+        <div className="flex flex-wrap justify-center gap-2">
+          <FunButton color="orange" icon="▶" onClick={iniciarBingo}>
+            Iniciar Bingo
+          </FunButton>
+          <FunButton
+            color="green"
+            icon="🎲"
+            onClick={siguienteAnimal}
+            disabled={!started || remaining.length === 0}
+          >
+            Siguiente
+          </FunButton>
+          <FunButton
+            color="blue"
+            icon={isPlaying ? "⏸" : "🎵"}
+            onClick={isPlaying ? pauseAudio : playAudio}
+            disabled={!started}
+          >
+            {isPlaying ? "Pausa" : "Play"}
+          </FunButton>
+          <FunButton color="pink" icon="♻️" onClick={reiniciar}>
+            Reiniciar
+          </FunButton>
+        </div>
+      </header>
+
+      {/* ZONA CENTRAL: panel principal (flex-1, ocupa todo el alto disponible) */}
+      <main className="flex-1 min-h-0 w-full px-3 py-2 flex items-stretch justify-center">
+        <div className="w-full max-w-3xl flex">
+          <div
+            className="relative rounded-[2rem] p-2 sm:p-3 w-full flex"
             style={{
-              fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
-              fontSize: "clamp(1.6rem, 7vw, 4.5rem)",
-              letterSpacing: "0.04em",
-              WebkitTextStroke: "3px #ffffff",
-              filter:
-                "drop-shadow(3px 4px 0 rgba(109,40,217,0.85)) drop-shadow(0 6px 10px rgba(0,0,0,0.25))",
+              background: "linear-gradient(180deg, #ffb84d 0%, #ff9a2e 100%)",
+              boxShadow:
+                "0 8px 0 rgba(194,65,12,0.5), 0 16px 32px rgba(0,0,0,0.25)",
             }}
           >
-            {"BINGO MUSICAL DE ANIMALES".split("").map((ch, i) => {
-              const palette = [
-                "#ef4444", // red
-                "#f97316", // orange
-                "#facc15", // yellow
-                "#22c55e", // green
-                "#06b6d4", // cyan
-                "#3b82f6", // blue
-                "#a855f7", // purple
-                "#ec4899", // pink
-              ];
-              if (ch === " ") return <span key={i}>&nbsp;</span>;
-              return (
-                <span
-                  key={i}
-                  style={{
-                    color: palette[i % palette.length],
-                    display: "inline-block",
-                    transform: `rotate(${(i % 2 === 0 ? -1 : 1) * 3}deg)`,
-                  }}
-                >
-                  {ch}
-                </span>
-              );
-            })}
-          </h1>
-        </header>
-
-
-        <main className="container mx-auto space-y-6 px-4 py-6">
-          {/* Botones */}
-          <div className="flex flex-wrap justify-center gap-3">
-            <FunButton color="orange" icon="▶" onClick={iniciarBingo}>
-              Iniciar<br />Bingo
-            </FunButton>
-            <FunButton
-              color="green"
-              icon="🎲"
-              onClick={siguienteAnimal}
-              disabled={!started || remaining.length === 0}
-            >
-              Siguiente<br />Animal
-            </FunButton>
-            <FunButton
-              color="blue"
-              icon={isPlaying ? "⏸" : "🎵"}
-              onClick={isPlaying ? pauseAudio : playAudio}
-              disabled={!started}
-            >
-              {isPlaying ? "Pausa" : "Play"}
-            </FunButton>
-            <FunButton color="pink" icon="♻️" onClick={reiniciar}>
-              Reiniciar
-            </FunButton>
-          </div>
-
-          {/* Panel principal estilo cartón */}
-          <div className="mx-auto max-w-3xl">
             <div
-              className="relative rounded-[2.5rem] p-3 sm:p-4"
-              style={{
-                background: "linear-gradient(180deg, #ffb84d 0%, #ff9a2e 100%)",
-                boxShadow:
-                  "0 12px 0 rgba(194,65,12,0.5), 0 24px 48px rgba(0,0,0,0.25)",
-              }}
-            >
-            <div
-              className="relative rounded-[2rem] bg-gradient-to-b from-[#fff8d6] to-[#ffe9a8] p-6 sm:p-10"
+              className="relative rounded-[1.6rem] bg-gradient-to-b from-[#fff8d6] to-[#ffe9a8] p-3 sm:p-5 w-full flex flex-col"
               style={{
                 outline: "3px dashed rgba(255,255,255,0.95)",
-                outlineOffset: "-12px",
+                outlineOffset: "-10px",
                 boxShadow: "inset 0 0 0 2px rgba(234,88,12,0.25)",
               }}
             >
-              <div className="flex min-h-[360px] flex-col items-center justify-center gap-4">
+              <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
                 {current ? (
                   revealed ? (
-                    <div className="flex flex-col items-center gap-4 animate-scale-in">
+                    <>
                       <img
                         src={current.img}
                         alt={current.nombre}
-                        className="h-64 w-64 rounded-3xl border-4 border-white object-cover shadow-xl sm:h-72 sm:w-72"
+                        className="min-h-0 max-h-[75%] w-auto max-w-full rounded-3xl border-4 border-white object-contain shadow-xl animate-scale-in"
                       />
                       <p
-                        className="text-4xl font-black uppercase tracking-wide"
+                        className="font-black uppercase tracking-wide leading-none"
                         style={{
                           fontFamily: '"Baloo 2", system-ui, sans-serif',
+                          fontSize: "clamp(1.5rem, 4vw, 2.5rem)",
                           color: "#fff",
                           textShadow:
                             "2px 2px 0 #6d28d9, -2px -2px 0 #6d28d9, 2px -2px 0 #6d28d9, -2px 2px 0 #6d28d9",
@@ -342,105 +340,117 @@ function Index() {
                       >
                         {current.nombre}
                       </p>
-                    </div>
+                    </>
                   ) : (
-                    <div className="flex flex-col items-center gap-3">
+                    <>
                       <img
                         src={interrogacionImg}
                         alt="¿Qué animal será?"
-                        className="h-64 w-64 sm:h-72 sm:w-72 drop-shadow-xl animate-pulse"
+                        className="min-h-0 max-h-[75%] w-auto max-w-full object-contain drop-shadow-xl animate-pulse"
                       />
                       <p
-                        className="text-center text-2xl font-extrabold"
+                        className="text-center font-extrabold leading-tight"
                         style={{
                           fontFamily: '"Baloo 2", system-ui, sans-serif',
                           color: "#6d28d9",
+                          fontSize: "clamp(0.9rem, 2vw, 1.4rem)",
                         }}
                       >
                         Escucha la canción...
                         <br />
-                        <span className="text-3xl">¿QUÉ ANIMAL SERÁ?</span>
+                        <span style={{ fontSize: "clamp(1.1rem, 2.6vw, 1.8rem)" }}>
+                          ¿QUÉ ANIMAL SERÁ?
+                        </span>
                       </p>
-                    </div>
+                    </>
                   )
                 ) : (
-                  <div className="flex flex-col items-center gap-3">
+                  <>
                     <img
                       src={interrogacionImg}
                       alt="Bingo"
-                      className="h-56 w-56 sm:h-64 sm:w-64 drop-shadow-xl"
+                      className="min-h-0 max-h-[75%] w-auto max-w-full object-contain drop-shadow-xl"
                     />
                     <p
-                      className="text-center text-xl sm:text-2xl font-extrabold"
+                      className="text-center font-extrabold leading-tight"
                       style={{
                         fontFamily: '"Baloo 2", system-ui, sans-serif',
                         color: "#6d28d9",
+                        fontSize: "clamp(0.9rem, 2vw, 1.4rem)",
                       }}
                     >
                       {started
-                        ? "Pulsa “Siguiente Animal” para sacar el primero"
+                        ? "Pulsa “Siguiente” para sacar el primero"
                         : "Pulsa “Iniciar Bingo” para empezar"}
                     </p>
-                  </div>
+                  </>
                 )}
               </div>
 
-              {/* Contador tipo píldora */}
-              <div className="mt-6 flex justify-center">
+              {/* Contador */}
+              <div className="flex-none mt-2 flex justify-center">
                 <div
-                  className="flex items-center gap-2 rounded-full border-b-4 border-purple-700 bg-gradient-to-b from-purple-400 to-purple-600 px-5 py-2 text-white font-extrabold shadow-lg"
+                  className="flex items-center gap-2 rounded-full border-b-4 border-purple-700 bg-gradient-to-b from-purple-400 to-purple-600 px-4 py-1.5 text-white font-extrabold shadow-lg text-sm sm:text-base"
                   style={{ textShadow: "1px 1px 0 rgba(0,0,0,0.3)" }}
                 >
-                  <span className="text-yellow-300 text-xl">⭐</span>
-                  {called.length} / {conAudio.length} ANIMALES CANTADOS
+                  <span className="text-yellow-300 text-lg">⭐</span>
+                  {called.length} / {conAudio.length} CANTADOS
                 </div>
               </div>
             </div>
-            </div>
           </div>
+        </div>
+      </main>
 
-
-          {/* Historial */}
-          {revealedList.length > 0 && (
-            <section className="mx-auto max-w-5xl">
-              <h2
-                className="mb-3 text-center text-2xl font-black uppercase"
-                style={{
-                  fontFamily: '"Baloo 2", system-ui, sans-serif',
-                  color: "#fff",
-                  textShadow:
-                    "2px 2px 0 #6d28d9, -2px -2px 0 #6d28d9, 2px -2px 0 #6d28d9, -2px 2px 0 #6d28d9",
-                }}
-              >
-                Animales ya cantados ({revealedList.length})
-              </h2>
-              <div className="flex flex-wrap justify-center gap-3">
-                {revealedList.map((a) => (
-                  <div
-                    key={a.id}
-                    className="w-24 overflow-hidden rounded-2xl border-4 border-orange-400 bg-white text-center shadow-md"
+      {/* HISTORIAL: zona inferior fija (~20%) con scroll interno */}
+      <section
+        className="flex-none w-full px-3 pb-2 pt-1"
+        style={{ height: "20vh", minHeight: "90px" }}
+      >
+        <div className="h-full mx-auto max-w-6xl rounded-2xl bg-white/30 backdrop-blur-sm border-2 border-white/60 p-2 overflow-y-auto">
+          {revealedList.length === 0 ? (
+            <p
+              className="h-full flex items-center justify-center text-center font-extrabold text-white text-sm sm:text-base"
+              style={{
+                fontFamily: '"Baloo 2", system-ui, sans-serif',
+                textShadow:
+                  "1.5px 1.5px 0 #6d28d9, -1.5px -1.5px 0 #6d28d9, 1.5px -1.5px 0 #6d28d9, -1.5px 1.5px 0 #6d28d9",
+              }}
+            >
+              Los animales cantados aparecerán aquí
+            </p>
+          ) : (
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {revealedList.map((a) => (
+                <div
+                  key={a.id}
+                  className="overflow-hidden rounded-xl border-2 border-orange-400 bg-white text-center shadow"
+                  style={{ width: "clamp(48px, 7vw, 80px)" }}
+                >
+                  <img
+                    src={a.img}
+                    alt={a.nombre}
+                    className="aspect-square w-full object-cover"
+                  />
+                  <p
+                    className="leading-tight font-extrabold text-purple-700 uppercase"
+                    style={{
+                      fontFamily: '"Baloo 2", system-ui, sans-serif',
+                      fontSize: "clamp(8px, 1vw, 11px)",
+                    }}
                   >
-                    <img
-                      src={a.img}
-                      alt={a.nombre}
-                      className="aspect-square w-full object-cover"
-                    />
-                    <p
-                      className="py-1 text-xs font-extrabold text-purple-700 uppercase"
-                      style={{ fontFamily: '"Baloo 2", system-ui, sans-serif' }}
-                    >
-                      {a.nombre}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
+                    {a.nombre}
+                  </p>
+                </div>
+              ))}
+            </div>
           )}
-        </main>
-      </div>
+        </div>
+      </section>
     </div>
   );
 }
+
 
 // Export to silence unused warning when Button is not used elsewhere
 void Button;
