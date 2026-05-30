@@ -206,6 +206,14 @@ function Index() {
           >
             🎲 Siguiente animal
           </Button>
+          <Button
+            size="lg"
+            variant="secondary"
+            onClick={isPlaying ? pauseAudio : playAudio}
+            disabled={!audioRef.current}
+          >
+            {isPlaying ? "⏸ Pausa" : "▶ Play"}
+          </Button>
           <Button size="lg" variant="outline" onClick={reiniciar}>
             ♻️ Reiniciar
           </Button>
