@@ -242,9 +242,6 @@ function Index() {
             </h2>
             <div className="flex flex-wrap justify-center gap-3">
               {revealedList.map((a) => (
-            </h2>
-            <div className="flex flex-wrap justify-center gap-3">
-              {called.map((a) => (
                 <div
                   key={a.id}
                   className="w-24 overflow-hidden rounded-xl border-2 border-orange-500 bg-white text-center shadow-sm"
