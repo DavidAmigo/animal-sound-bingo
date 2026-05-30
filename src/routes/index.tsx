@@ -101,16 +101,31 @@ function Index() {
   const [current, setCurrent] = useState<Animal | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [started, setStarted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const remaining = conAudio.filter((a) => !called.some((c) => c.id === a.id));
+
+  const playAudio = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    a.play().then(() => setIsPlaying(true)).catch(() => {});
+  };
+  const pauseAudio = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    a.pause();
+    setIsPlaying(false);
+  };
 
   const stopAudio = () => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.ontimeupdate = null;
+      audioRef.current.onended = null;
       audioRef.current = null;
     }
+    setIsPlaying(false);
   };
 
   const iniciarBingo = () => {
@@ -122,7 +137,8 @@ function Index() {
     setRevealed(false);
     const a = new Audio(inicioAudio);
     audioRef.current = a;
-    a.play().catch(() => {});
+    a.onended = () => setIsPlaying(false);
+    a.play().then(() => setIsPlaying(true)).catch(() => {});
   };
 
   const siguienteAnimal = () => {
@@ -146,7 +162,8 @@ function Index() {
           );
         }
       };
-      a.play().catch(() => {});
+      a.onended = () => setIsPlaying(false);
+      a.play().then(() => setIsPlaying(true)).catch(() => {});
     } else {
       setRevealed(true);
       setRevealedList((list) =>
@@ -188,6 +205,14 @@ function Index() {
             disabled={!started || remaining.length === 0}
           >
             🎲 Siguiente animal
+          </Button>
+          <Button
+            size="lg"
+            variant="secondary"
+            onClick={isPlaying ? pauseAudio : playAudio}
+            disabled={!started}
+          >
+            {isPlaying ? "⏸ Pausa" : "▶ Play"}
           </Button>
           <Button size="lg" variant="outline" onClick={reiniciar}>
             ♻️ Reiniciar
