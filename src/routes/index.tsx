@@ -222,7 +222,7 @@ function Index() {
         </Card>
 
         {/* Historial */}
-        {called.length > 0 && (
+        {called.length > 0 && revealed && (
           <section>
             <h2 className="mb-3 text-center text-xl font-semibold">
               Animales ya cantados
