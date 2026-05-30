@@ -305,7 +305,7 @@ function Index() {
             color="green"
             icon="🎲"
             onClick={siguienteAnimal}
-            disabled={!started || remaining.length === 0}
+            disabled={!started || remaining.length === 0 || songPlaying}
           >
             Siguiente
           </FunButton>
