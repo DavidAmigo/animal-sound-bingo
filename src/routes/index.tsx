@@ -442,7 +442,7 @@ function Index() {
                 <div
                   key={a.id}
                   className="overflow-hidden rounded-xl border-2 border-orange-400 bg-white text-center shadow"
-                  style={{ width: "clamp(48px, 7vw, 80px)" }}
+                  style={{ width: "clamp(44px, 6vw, 70px)" }}
                 >
                   <img
                     src={a.img}
