@@ -210,7 +210,7 @@ function Index() {
             size="lg"
             variant="secondary"
             onClick={isPlaying ? pauseAudio : playAudio}
-            disabled={!audioRef.current}
+            disabled={!started}
           >
             {isPlaying ? "⏸ Pausa" : "▶ Play"}
           </Button>
