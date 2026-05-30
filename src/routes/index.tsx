@@ -188,6 +188,7 @@ function Index() {
       audioRef.current = null;
     }
     setIsPlaying(false);
+    setSongPlaying(false);
   };
 
   const iniciarBingo = () => {
