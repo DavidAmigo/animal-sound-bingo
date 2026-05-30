@@ -422,7 +422,7 @@ function Index() {
       {/* HISTORIAL: zona inferior fija (~20%) con scroll interno */}
       <section
         className="flex-none w-full px-3 pb-2 pt-1"
-        style={{ height: "20vh", minHeight: "90px" }}
+        style={{ height: "30vh", minHeight: "130px" }}
       >
         <div className="h-full mx-auto max-w-6xl rounded-2xl bg-white/30 backdrop-blur-sm border-2 border-white/60 p-2 overflow-y-auto">
           {revealedList.length === 0 ? (
