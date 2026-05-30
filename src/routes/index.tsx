@@ -411,13 +411,13 @@ function Index() {
               </div>
 
               {/* Contador */}
-              <div className="flex-none mt-2 flex justify-center">
+              <div className="flex-none mt-1 flex justify-center">
                 <div
-                  className="flex items-center gap-2 rounded-full border-b-4 border-purple-700 bg-gradient-to-b from-purple-400 to-purple-600 px-4 py-1.5 text-white font-extrabold shadow-lg text-sm sm:text-base"
+                  className="flex items-center gap-1 rounded-full border-b-2 border-purple-700 bg-gradient-to-b from-purple-400 to-purple-600 px-2.5 py-0.5 text-white font-extrabold shadow text-[11px] sm:text-xs"
                   style={{ textShadow: "1px 1px 0 rgba(0,0,0,0.3)" }}
                 >
-                  <span className="text-yellow-300 text-lg">⭐</span>
-                  {called.length} / {conAudio.length} CANTADOS
+                  <span className="text-yellow-300 text-xs">⭐</span>
+                  {called.length} / {conAudio.length}
                 </div>
               </div>
             </div>
