@@ -101,9 +101,22 @@ function Index() {
   const [current, setCurrent] = useState<Animal | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [started, setStarted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const remaining = conAudio.filter((a) => !called.some((c) => c.id === a.id));
+
+  const playAudio = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    a.play().then(() => setIsPlaying(true)).catch(() => {});
+  };
+  const pauseAudio = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    a.pause();
+    setIsPlaying(false);
+  };
 
   const stopAudio = () => {
     if (audioRef.current) {
