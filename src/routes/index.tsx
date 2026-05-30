@@ -280,10 +280,19 @@ function Index() {
           {/* Panel principal estilo cartón */}
           <div className="mx-auto max-w-3xl">
             <div
-              className="relative rounded-[2.5rem] border-[6px] border-orange-400 bg-[#fff8e1] p-6 sm:p-10 shadow-2xl"
+              className="relative rounded-[2.5rem] p-3 sm:p-4"
               style={{
+                background: "linear-gradient(180deg, #ffb84d 0%, #ff9a2e 100%)",
                 boxShadow:
-                  "0 10px 0 rgba(234,88,12,0.45), 0 20px 40px rgba(0,0,0,0.25)",
+                  "0 12px 0 rgba(194,65,12,0.5), 0 24px 48px rgba(0,0,0,0.25)",
+              }}
+            >
+            <div
+              className="relative rounded-[2rem] bg-gradient-to-b from-[#fff8d6] to-[#ffe9a8] p-6 sm:p-10"
+              style={{
+                outline: "3px dashed rgba(255,255,255,0.95)",
+                outlineOffset: "-12px",
+                boxShadow: "inset 0 0 0 2px rgba(234,88,12,0.25)",
               }}
             >
               <div className="flex min-h-[360px] flex-col items-center justify-center gap-4">
@@ -360,7 +369,9 @@ function Index() {
                 </div>
               </div>
             </div>
+            </div>
           </div>
+
 
           {/* Historial */}
           {revealedList.length > 0 && (
