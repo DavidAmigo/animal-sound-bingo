@@ -168,6 +168,7 @@ function Index() {
   const [started, setStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [songPlaying, setSongPlaying] = useState(false);
 
   const remaining = conAudio.filter((a) => !called.some((c) => c.id === a.id));
 
