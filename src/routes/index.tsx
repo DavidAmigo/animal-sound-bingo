@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 
 // Animal images
 import abejaImg from "@/assets/animales/abeja.jpg";
@@ -27,7 +26,7 @@ import ratonImg from "@/assets/animales/raton.jpg";
 import serpienteImg from "@/assets/animales/serpiente.jpg";
 import tortugaImg from "@/assets/animales/tortuga.jpg";
 
-// Audios disponibles
+// Audios
 import abejaAudio from "@/assets/audios/abeja.mp3";
 import buhoAudio from "@/assets/audios/buho.mp3";
 import caballoAudio from "@/assets/audios/caballo.mp3";
@@ -39,16 +38,16 @@ import elefanteAudio from "@/assets/audios/elefante.mp3";
 import erizoAudio from "@/assets/audios/erizo.mp3";
 import inicioAudio from "@/assets/audios/inicio.mp3";
 
-// Cartones
+// Cartones (solo carga interna, no se muestran)
 const cartonModules = import.meta.glob("@/assets/cartones/*.jpg", {
   eager: true,
   import: "default",
 }) as Record<string, string>;
 
-const cartones = Object.entries(cartonModules)
+export const cartones = Object.entries(cartonModules)
   .map(([path, src]) => {
     const m = path.match(/carton_(\d+)\.jpg$/);
-    return { num: m ? parseInt(m[1], 10) : 0, src };
+    return { num: m ? parseInt(m[1], 10) : 0, src, animales: [] as string[] };
   })
   .sort((a, b) => a.num - b.num);
 
@@ -57,18 +56,20 @@ type Animal = {
   nombre: string;
   img: string;
   audio?: string;
+  /** Segundo del audio en el que se revela el animal */
+  revealTime?: number;
 };
 
 const animales: Animal[] = [
-  { id: "abeja", nombre: "Abeja", img: abejaImg, audio: abejaAudio },
-  { id: "buho", nombre: "Búho", img: buhoImg, audio: buhoAudio },
-  { id: "caballo", nombre: "Caballo", img: caballoImg, audio: caballoAudio },
-  { id: "cerdito", nombre: "Cerdito", img: cerditoImg, audio: cerditoAudio },
-  { id: "cocodrilo", nombre: "Cocodrilo", img: cocodriloImg, audio: cocodriloAudio },
-  { id: "conejo", nombre: "Conejo", img: conejoImg, audio: conejoAudio },
-  { id: "delfin", nombre: "Delfín", img: delfinImg, audio: delfinAudio },
-  { id: "elefante", nombre: "Elefante", img: elefanteImg, audio: elefanteAudio },
-  { id: "erizo", nombre: "Erizo", img: erizoImg, audio: erizoAudio },
+  { id: "abeja", nombre: "Abeja", img: abejaImg, audio: abejaAudio, revealTime: 20 },
+  { id: "buho", nombre: "Búho", img: buhoImg, audio: buhoAudio, revealTime: 20 },
+  { id: "caballo", nombre: "Caballo", img: caballoImg, audio: caballoAudio, revealTime: 20 },
+  { id: "cerdito", nombre: "Cerdito", img: cerditoImg, audio: cerditoAudio, revealTime: 20 },
+  { id: "cocodrilo", nombre: "Cocodrilo", img: cocodriloImg, audio: cocodriloAudio, revealTime: 20 },
+  { id: "conejo", nombre: "Conejo", img: conejoImg, audio: conejoAudio, revealTime: 20 },
+  { id: "delfin", nombre: "Delfín", img: delfinImg, audio: delfinAudio, revealTime: 20 },
+  { id: "elefante", nombre: "Elefante", img: elefanteImg, audio: elefanteAudio, revealTime: 20 },
+  { id: "erizo", nombre: "Erizo", img: erizoImg, audio: erizoAudio, revealTime: 20 },
   { id: "gato", nombre: "Gato", img: gatoImg },
   { id: "jirafa", nombre: "Jirafa", img: jirafaImg },
   { id: "koala", nombre: "Koala", img: koalaImg },
@@ -86,10 +87,8 @@ const animales: Animal[] = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Bingo de Animales" },
-      { name: "description", content: "Bingo de animales con sonidos y cartones para jugar en familia." },
-      { property: "og:title", content: "Bingo de Animales" },
-      { property: "og:description", content: "Bingo de animales con sonidos y cartones para jugar en familia." },
+      { title: "Bingo Musical de Animales" },
+      { name: "description", content: "Bingo musical de animales con sonidos para jugar en familia." },
     ],
   }),
   component: Index,
@@ -97,144 +96,154 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const conAudio = useMemo(() => animales.filter((a) => a.audio), []);
-  const [called, setCalled] = useState<string[]>([]);
+  const [called, setCalled] = useState<Animal[]>([]);
   const [current, setCurrent] = useState<Animal | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [started, setStarted] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const remaining = conAudio.filter((a) => !called.includes(a.id));
+  const remaining = conAudio.filter((a) => !called.some((c) => c.id === a.id));
 
-  const playAudio = (src: string) => {
+  const stopAudio = () => {
     if (audioRef.current) {
       audioRef.current.pause();
+      audioRef.current.ontimeupdate = null;
+      audioRef.current = null;
     }
-    const a = new Audio(src);
+  };
+
+  const iniciarBingo = () => {
+    stopAudio();
+    setStarted(true);
+    setCalled([]);
+    setCurrent(null);
+    setRevealed(false);
+    const a = new Audio(inicioAudio);
     audioRef.current = a;
     a.play().catch(() => {});
   };
 
-  const playIntro = () => playAudio(inicioAudio);
-
-  const sacarAnimal = () => {
+  const siguienteAnimal = () => {
     if (remaining.length === 0) return;
+    stopAudio();
     const pick = remaining[Math.floor(Math.random() * remaining.length)];
     setCurrent(pick);
-    setCalled((c) => [...c, pick.id]);
-    if (pick.audio) playAudio(pick.audio);
-  };
-
-  const repetir = () => {
-    if (current?.audio) playAudio(current.audio);
+    setCalled((c) => [...c, pick]);
+    setRevealed(false);
+    if (pick.audio) {
+      const a = new Audio(pick.audio);
+      audioRef.current = a;
+      const reveal = pick.revealTime ?? 0;
+      a.ontimeupdate = () => {
+        if (a.currentTime >= reveal) setRevealed(true);
+      };
+      a.play().catch(() => {});
+    } else {
+      setRevealed(true);
+    }
   };
 
   const reiniciar = () => {
+    stopAudio();
     setCalled([]);
     setCurrent(null);
-    audioRef.current?.pause();
+    setRevealed(false);
+    setStarted(false);
   };
 
-  useEffect(() => {
-    return () => audioRef.current?.pause();
-  }, []);
+  useEffect(() => stopAudio, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-amber-50 via-orange-50 to-yellow-50">
       <header className="border-b bg-white/70 backdrop-blur">
-        <div className="container mx-auto flex flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <h1 className="text-2xl font-bold text-orange-700 sm:text-3xl">
-            🎉 Bingo de Animales
+        <div className="container mx-auto px-4 py-4 text-center">
+          <h1 className="text-3xl font-extrabold text-orange-700 sm:text-4xl">
+            🎶 Bingo Musical de Animales
           </h1>
-          <Button onClick={playIntro} variant="secondary">
-            ▶ Presentación del juego
-          </Button>
         </div>
       </header>
 
-      <main className="container mx-auto space-y-10 px-4 py-8">
-        {/* Caller */}
-        <section className="grid gap-6 md:grid-cols-[1fr_auto]">
-          <Card className="flex flex-col items-center justify-center gap-4 p-6 text-center shadow-lg">
-            {current ? (
-              <>
+      <main className="container mx-auto space-y-8 px-4 py-8">
+        {/* Botones */}
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button size="lg" onClick={iniciarBingo} variant="default">
+            ▶ Iniciar Bingo
+          </Button>
+          <Button
+            size="lg"
+            onClick={siguienteAnimal}
+            disabled={!started || remaining.length === 0}
+          >
+            🎲 Siguiente animal
+          </Button>
+          <Button size="lg" variant="outline" onClick={reiniciar}>
+            ♻️ Reiniciar
+          </Button>
+        </div>
+
+        {/* Zona principal: interrogación o animal */}
+        <Card className="flex min-h-[420px] flex-col items-center justify-center gap-4 p-8 shadow-lg">
+          {current ? (
+            revealed ? (
+              <div className="flex flex-col items-center gap-4 animate-scale-in">
                 <img
                   src={current.img}
                   alt={current.nombre}
-                  className="h-48 w-48 rounded-2xl object-cover shadow-md sm:h-64 sm:w-64"
+                  className="h-64 w-64 rounded-3xl object-cover shadow-xl sm:h-80 sm:w-80"
                 />
-                <p className="text-3xl font-extrabold text-orange-700">
+                <p className="text-4xl font-extrabold uppercase tracking-wide text-orange-700">
                   {current.nombre}
                 </p>
-              </>
-            ) : (
-              <div className="py-12 text-muted-foreground">
-                <p className="text-xl">Pulsa “Siguiente animal” para empezar</p>
               </div>
-            )}
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <Button size="lg" onClick={sacarAnimal} disabled={remaining.length === 0}>
-                🎲 Siguiente animal
-              </Button>
-              <Button size="lg" variant="outline" onClick={repetir} disabled={!current}>
-                🔊 Repetir
-              </Button>
-              <Button size="lg" variant="ghost" onClick={reiniciar}>
-                ♻️ Reiniciar
-              </Button>
+            ) : (
+              <div className="flex flex-col items-center gap-4">
+                <div className="flex h-64 w-64 items-center justify-center rounded-3xl bg-orange-200 shadow-xl sm:h-80 sm:w-80 pulse">
+                  <span className="text-[12rem] font-extrabold leading-none text-orange-700">
+                    ?
+                  </span>
+                </div>
+                <p className="text-lg text-muted-foreground">
+                  Escucha la canción... ¿qué animal será?
+                </p>
+              </div>
+            )
+          ) : (
+            <div className="text-center text-muted-foreground">
+              <p className="text-2xl">
+                {started
+                  ? "Pulsa “Siguiente animal” para sacar el primero"
+                  : "Pulsa “Iniciar Bingo” para empezar"}
+              </p>
             </div>
-            <p className="text-sm text-muted-foreground">
-              {called.length} / {conAudio.length} animales sacados
-            </p>
-          </Card>
-        </section>
+          )}
+          <p className="text-sm text-muted-foreground">
+            {called.length} / {conAudio.length} animales cantados
+          </p>
+        </Card>
 
         {/* Historial */}
-        <section>
-          <h2 className="mb-3 text-xl font-semibold">Animales que han salido</h2>
-          <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9">
-            {conAudio.map((a) => {
-              const out = called.includes(a.id);
-              return (
+        {called.length > 0 && (
+          <section>
+            <h2 className="mb-3 text-center text-xl font-semibold">
+              Animales ya cantados
+            </h2>
+            <div className="flex flex-wrap justify-center gap-3">
+              {called.map((a) => (
                 <div
                   key={a.id}
-                  className={`overflow-hidden rounded-xl border-2 text-center transition ${
-                    out
-                      ? "border-orange-500 bg-white opacity-100"
-                      : "border-transparent bg-white/40 opacity-40"
-                  }`}
+                  className="w-24 overflow-hidden rounded-xl border-2 border-orange-500 bg-white text-center shadow-sm"
                 >
-                  <img src={a.img} alt={a.nombre} className="aspect-square w-full object-cover" />
+                  <img
+                    src={a.img}
+                    alt={a.nombre}
+                    className="aspect-square w-full object-cover"
+                  />
                   <p className="py-1 text-xs font-medium">{a.nombre}</p>
                 </div>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            (Por ahora hay {conAudio.length} animales con sonido. Los demás se añadirán cuando subas sus audios.)
-          </p>
-        </section>
-
-        {/* Cartones */}
-        <section>
-          <h2 className="mb-3 text-xl font-semibold">Cartones ({cartones.length})</h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {cartones.map((c) => (
-              <Dialog key={c.num}>
-                <DialogTrigger asChild>
-                  <button className="group overflow-hidden rounded-xl border bg-white shadow-sm transition hover:shadow-lg">
-                    <img
-                      src={c.src}
-                      alt={`Cartón ${c.num}`}
-                      className="aspect-square w-full object-cover transition group-hover:scale-105"
-                    />
-                    <p className="py-1 text-sm font-semibold">Cartón {c.num}</p>
-                  </button>
-                </DialogTrigger>
-                <DialogContent className="max-w-3xl">
-                  <img src={c.src} alt={`Cartón ${c.num}`} className="w-full rounded-lg" />
-                </DialogContent>
-              </Dialog>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
     </div>
   );
