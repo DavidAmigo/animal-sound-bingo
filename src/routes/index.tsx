@@ -61,15 +61,15 @@ type Animal = {
 };
 
 const animales: Animal[] = [
-  { id: "abeja", nombre: "Abeja", img: abejaImg, audio: abejaAudio, revealTime: 20 },
-  { id: "buho", nombre: "Búho", img: buhoImg, audio: buhoAudio, revealTime: 20 },
-  { id: "caballo", nombre: "Caballo", img: caballoImg, audio: caballoAudio, revealTime: 20 },
-  { id: "cerdito", nombre: "Cerdito", img: cerditoImg, audio: cerditoAudio, revealTime: 20 },
-  { id: "cocodrilo", nombre: "Cocodrilo", img: cocodriloImg, audio: cocodriloAudio, revealTime: 20 },
-  { id: "conejo", nombre: "Conejo", img: conejoImg, audio: conejoAudio, revealTime: 20 },
-  { id: "delfin", nombre: "Delfín", img: delfinImg, audio: delfinAudio, revealTime: 20 },
-  { id: "elefante", nombre: "Elefante", img: elefanteImg, audio: elefanteAudio, revealTime: 20 },
-  { id: "erizo", nombre: "Erizo", img: erizoImg, audio: erizoAudio, revealTime: 20 },
+  { id: "abeja", nombre: "Abeja", img: abejaImg, audio: abejaAudio, revealTime: 18.9 },
+  { id: "buho", nombre: "Búho", img: buhoImg, audio: buhoAudio, revealTime: 24.8 },
+  { id: "caballo", nombre: "Caballo", img: caballoImg, audio: caballoAudio, revealTime: 22.3 },
+  { id: "cerdito", nombre: "Cerdito", img: cerditoImg, audio: cerditoAudio, revealTime: 19.9 },
+  { id: "cocodrilo", nombre: "Cocodrilo", img: cocodriloImg, audio: cocodriloAudio, revealTime: 22.0 },
+  { id: "conejo", nombre: "Conejo", img: conejoImg, audio: conejoAudio, revealTime: 26.96 },
+  { id: "delfin", nombre: "Delfín", img: delfinImg, audio: delfinAudio, revealTime: 22.79 },
+  { id: "elefante", nombre: "Elefante", img: elefanteImg, audio: elefanteAudio, revealTime: 32.3 },
+  { id: "erizo", nombre: "Erizo", img: erizoImg, audio: erizoAudio, revealTime: 23.6 },
   { id: "gato", nombre: "Gato", img: gatoImg },
   { id: "jirafa", nombre: "Jirafa", img: jirafaImg },
   { id: "koala", nombre: "Koala", img: koalaImg },
@@ -97,6 +97,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const conAudio = useMemo(() => animales.filter((a) => a.audio), []);
   const [called, setCalled] = useState<Animal[]>([]);
+  const [revealedList, setRevealedList] = useState<Animal[]>([]);
   const [current, setCurrent] = useState<Animal | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [started, setStarted] = useState(false);
@@ -116,6 +117,7 @@ function Index() {
     stopAudio();
     setStarted(true);
     setCalled([]);
+    setRevealedList([]);
     setCurrent(null);
     setRevealed(false);
     const a = new Audio(inicioAudio);
@@ -134,18 +136,29 @@ function Index() {
       const a = new Audio(pick.audio);
       audioRef.current = a;
       const reveal = pick.revealTime ?? 0;
+      let done = false;
       a.ontimeupdate = () => {
-        if (a.currentTime >= reveal) setRevealed(true);
+        if (!done && a.currentTime >= reveal) {
+          done = true;
+          setRevealed(true);
+          setRevealedList((list) =>
+            list.some((x) => x.id === pick.id) ? list : [...list, pick],
+          );
+        }
       };
       a.play().catch(() => {});
     } else {
       setRevealed(true);
+      setRevealedList((list) =>
+        list.some((x) => x.id === pick.id) ? list : [...list, pick],
+      );
     }
   };
 
   const reiniciar = () => {
     stopAudio();
     setCalled([]);
+    setRevealedList([]);
     setCurrent(null);
     setRevealed(false);
     setStarted(false);
@@ -221,14 +234,14 @@ function Index() {
           </p>
         </Card>
 
-        {/* Historial */}
-        {called.length > 0 && revealed && (
+        {/* Historial permanente de animales revelados */}
+        {revealedList.length > 0 && (
           <section>
             <h2 className="mb-3 text-center text-xl font-semibold">
-              Animales ya cantados
+              Animales ya cantados ({revealedList.length})
             </h2>
             <div className="flex flex-wrap justify-center gap-3">
-              {called.map((a) => (
+              {revealedList.map((a) => (
                 <div
                   key={a.id}
                   className="w-24 overflow-hidden rounded-xl border-2 border-orange-500 bg-white text-center shadow-sm"
