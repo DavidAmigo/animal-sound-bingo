@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 
 // Animal images
 import abejaImg from "@/assets/animales/abeja.jpg";
@@ -50,7 +49,9 @@ import serpienteAudio from "@/assets/audios/serpiente.mp3";
 import tortugaAudio from "@/assets/audios/tortuga.mp3";
 import inicioAudio from "@/assets/audios/inicio.mp3";
 
-// Cartones (solo carga interna, no se muestran)
+import fondoBingo from "@/assets/fondo-bingo.png";
+import interrogacionImg from "@/assets/interrogacion.png";
+
 const cartonModules = import.meta.glob("@/assets/cartones/*.jpg", {
   eager: true,
   import: "default",
@@ -68,7 +69,6 @@ type Animal = {
   nombre: string;
   img: string;
   audio?: string;
-  /** Segundo del audio en el que se revela el animal */
   revealTime?: number;
 };
 
@@ -106,6 +106,42 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+type FunBtnColor = "orange" | "green" | "blue" | "pink";
+
+function FunButton({
+  color,
+  icon,
+  children,
+  onClick,
+  disabled,
+}: {
+  color: FunBtnColor;
+  icon: string;
+  children: React.ReactNode;
+  onClick?: () => void;
+  disabled?: boolean;
+}) {
+  const palette: Record<FunBtnColor, string> = {
+    orange: "from-orange-400 to-orange-500 border-orange-600",
+    green: "from-green-400 to-green-500 border-green-600",
+    blue: "from-sky-400 to-blue-500 border-blue-600",
+    pink: "from-pink-400 to-pink-500 border-pink-600",
+  };
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`group relative flex items-center gap-2 rounded-full border-b-[6px] bg-gradient-to-b px-5 py-3 text-white font-extrabold uppercase tracking-wide shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 disabled:opacity-50 disabled:cursor-not-allowed ${palette[color]}`}
+      style={{ textShadow: "1px 2px 0 rgba(0,0,0,0.25)" }}
+    >
+      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-xl shadow-inner">
+        {icon}
+      </span>
+      <span className="text-sm sm:text-base leading-tight text-left">{children}</span>
+    </button>
+  );
+}
+
 function Index() {
   const conAudio = useMemo(() => animales.filter((a) => a.audio), []);
   const [called, setCalled] = useState<Animal[]>([]);
@@ -119,14 +155,10 @@ function Index() {
   const remaining = conAudio.filter((a) => !called.some((c) => c.id === a.id));
 
   const playAudio = () => {
-    const a = audioRef.current;
-    if (!a) return;
-    a.play().then(() => setIsPlaying(true)).catch(() => {});
+    audioRef.current?.play().then(() => setIsPlaying(true)).catch(() => {});
   };
   const pauseAudio = () => {
-    const a = audioRef.current;
-    if (!a) return;
-    a.pause();
+    audioRef.current?.pause();
     setIsPlaying(false);
   };
 
@@ -196,105 +228,181 @@ function Index() {
   useEffect(() => stopAudio, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50 via-orange-50 to-yellow-50">
-      <header className="border-b bg-white/70 backdrop-blur">
-        <div className="container mx-auto px-4 py-4 text-center">
-          <h1 className="text-3xl font-extrabold text-orange-700 sm:text-4xl">
-            🎶 Bingo Musical de Animales
+    <div
+      className="min-h-screen w-full bg-cover bg-center bg-no-repeat"
+      style={{
+        backgroundImage: `url(${fondoBingo})`,
+        backgroundColor: "#7ec8ee",
+      }}
+    >
+      <div className="min-h-screen w-full bg-gradient-to-b from-sky-300/0 via-sky-200/10 to-yellow-100/40">
+        <header className="pt-6 pb-2 text-center">
+          <h1
+            className="text-4xl sm:text-6xl font-black uppercase tracking-wide"
+            style={{
+              fontFamily: '"Baloo 2", "Fredoka", system-ui, sans-serif',
+              color: "#ffffff",
+              textShadow:
+                "3px 3px 0 #6d28d9, -2px -2px 0 #6d28d9, 2px -2px 0 #6d28d9, -2px 2px 0 #6d28d9, 0 6px 0 rgba(0,0,0,0.25)",
+            }}
+          >
+            🎶 Bingo Musical 🎶
           </h1>
-        </div>
-      </header>
+        </header>
 
-      <main className="container mx-auto space-y-8 px-4 py-8">
-        {/* Botones */}
-        <div className="flex flex-wrap justify-center gap-3">
-          <Button size="lg" onClick={iniciarBingo} variant="default">
-            ▶ Iniciar Bingo
-          </Button>
-          <Button
-            size="lg"
-            onClick={siguienteAnimal}
-            disabled={!started || remaining.length === 0}
-          >
-            🎲 Siguiente animal
-          </Button>
-          <Button
-            size="lg"
-            variant="secondary"
-            onClick={isPlaying ? pauseAudio : playAudio}
-            disabled={!started}
-          >
-            {isPlaying ? "⏸ Pausa" : "▶ Play"}
-          </Button>
-          <Button size="lg" variant="outline" onClick={reiniciar}>
-            ♻️ Reiniciar
-          </Button>
-        </div>
+        <main className="container mx-auto space-y-6 px-4 py-6">
+          {/* Botones */}
+          <div className="flex flex-wrap justify-center gap-3">
+            <FunButton color="orange" icon="▶" onClick={iniciarBingo}>
+              Iniciar<br />Bingo
+            </FunButton>
+            <FunButton
+              color="green"
+              icon="🎲"
+              onClick={siguienteAnimal}
+              disabled={!started || remaining.length === 0}
+            >
+              Siguiente<br />Animal
+            </FunButton>
+            <FunButton
+              color="blue"
+              icon={isPlaying ? "⏸" : "🎵"}
+              onClick={isPlaying ? pauseAudio : playAudio}
+              disabled={!started}
+            >
+              {isPlaying ? "Pausa" : "Play"}
+            </FunButton>
+            <FunButton color="pink" icon="♻️" onClick={reiniciar}>
+              Reiniciar
+            </FunButton>
+          </div>
 
-        {/* Zona principal: interrogación o animal */}
-        <Card className="flex min-h-[420px] flex-col items-center justify-center gap-4 p-8 shadow-lg">
-          {current ? (
-            revealed ? (
-              <div className="flex flex-col items-center gap-4 animate-scale-in">
-                <img
-                  src={current.img}
-                  alt={current.nombre}
-                  className="h-64 w-64 rounded-3xl object-cover shadow-xl sm:h-80 sm:w-80"
-                />
-                <p className="text-4xl font-extrabold uppercase tracking-wide text-orange-700">
-                  {current.nombre}
-                </p>
+          {/* Panel principal estilo cartón */}
+          <div className="mx-auto max-w-3xl">
+            <div
+              className="relative rounded-[2.5rem] border-[6px] border-orange-400 bg-[#fff8e1] p-6 sm:p-10 shadow-2xl"
+              style={{
+                boxShadow:
+                  "0 10px 0 rgba(234,88,12,0.45), 0 20px 40px rgba(0,0,0,0.25)",
+              }}
+            >
+              <div className="flex min-h-[360px] flex-col items-center justify-center gap-4">
+                {current ? (
+                  revealed ? (
+                    <div className="flex flex-col items-center gap-4 animate-scale-in">
+                      <img
+                        src={current.img}
+                        alt={current.nombre}
+                        className="h-64 w-64 rounded-3xl border-4 border-white object-cover shadow-xl sm:h-72 sm:w-72"
+                      />
+                      <p
+                        className="text-4xl font-black uppercase tracking-wide"
+                        style={{
+                          fontFamily: '"Baloo 2", system-ui, sans-serif',
+                          color: "#fff",
+                          textShadow:
+                            "2px 2px 0 #6d28d9, -2px -2px 0 #6d28d9, 2px -2px 0 #6d28d9, -2px 2px 0 #6d28d9",
+                        }}
+                      >
+                        {current.nombre}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-3">
+                      <img
+                        src={interrogacionImg}
+                        alt="¿Qué animal será?"
+                        className="h-64 w-64 sm:h-72 sm:w-72 drop-shadow-xl animate-pulse"
+                      />
+                      <p
+                        className="text-center text-2xl font-extrabold"
+                        style={{
+                          fontFamily: '"Baloo 2", system-ui, sans-serif',
+                          color: "#6d28d9",
+                        }}
+                      >
+                        Escucha la canción...
+                        <br />
+                        <span className="text-3xl">¿QUÉ ANIMAL SERÁ?</span>
+                      </p>
+                    </div>
+                  )
+                ) : (
+                  <div className="flex flex-col items-center gap-3">
+                    <img
+                      src={interrogacionImg}
+                      alt="Bingo"
+                      className="h-56 w-56 sm:h-64 sm:w-64 drop-shadow-xl"
+                    />
+                    <p
+                      className="text-center text-xl sm:text-2xl font-extrabold"
+                      style={{
+                        fontFamily: '"Baloo 2", system-ui, sans-serif',
+                        color: "#6d28d9",
+                      }}
+                    >
+                      {started
+                        ? "Pulsa “Siguiente Animal” para sacar el primero"
+                        : "Pulsa “Iniciar Bingo” para empezar"}
+                    </p>
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="flex flex-col items-center gap-4">
-                <div className="flex h-64 w-64 items-center justify-center rounded-3xl bg-orange-200 shadow-xl sm:h-80 sm:w-80 pulse">
-                  <span className="text-[12rem] font-extrabold leading-none text-orange-700">
-                    ?
-                  </span>
-                </div>
-                <p className="text-lg text-muted-foreground">
-                  Escucha la canción... ¿qué animal será?
-                </p>
-              </div>
-            )
-          ) : (
-            <div className="text-center text-muted-foreground">
-              <p className="text-2xl">
-                {started
-                  ? "Pulsa “Siguiente animal” para sacar el primero"
-                  : "Pulsa “Iniciar Bingo” para empezar"}
-              </p>
-            </div>
-          )}
-          <p className="text-sm text-muted-foreground">
-            {called.length} / {conAudio.length} animales cantados
-          </p>
-        </Card>
 
-        {/* Historial permanente de animales revelados */}
-        {revealedList.length > 0 && (
-          <section>
-            <h2 className="mb-3 text-center text-xl font-semibold">
-              Animales ya cantados ({revealedList.length})
-            </h2>
-            <div className="flex flex-wrap justify-center gap-3">
-              {revealedList.map((a) => (
+              {/* Contador tipo píldora */}
+              <div className="mt-6 flex justify-center">
                 <div
-                  key={a.id}
-                  className="w-24 overflow-hidden rounded-xl border-2 border-orange-500 bg-white text-center shadow-sm"
+                  className="flex items-center gap-2 rounded-full border-b-4 border-purple-700 bg-gradient-to-b from-purple-400 to-purple-600 px-5 py-2 text-white font-extrabold shadow-lg"
+                  style={{ textShadow: "1px 1px 0 rgba(0,0,0,0.3)" }}
                 >
-                  <img
-                    src={a.img}
-                    alt={a.nombre}
-                    className="aspect-square w-full object-cover"
-                  />
-                  <p className="py-1 text-xs font-medium">{a.nombre}</p>
+                  <span className="text-yellow-300 text-xl">⭐</span>
+                  {called.length} / {conAudio.length} ANIMALES CANTADOS
                 </div>
-              ))}
+              </div>
             </div>
-          </section>
-        )}
-      </main>
+          </div>
+
+          {/* Historial */}
+          {revealedList.length > 0 && (
+            <section className="mx-auto max-w-5xl">
+              <h2
+                className="mb-3 text-center text-2xl font-black uppercase"
+                style={{
+                  fontFamily: '"Baloo 2", system-ui, sans-serif',
+                  color: "#fff",
+                  textShadow:
+                    "2px 2px 0 #6d28d9, -2px -2px 0 #6d28d9, 2px -2px 0 #6d28d9, -2px 2px 0 #6d28d9",
+                }}
+              >
+                Animales ya cantados ({revealedList.length})
+              </h2>
+              <div className="flex flex-wrap justify-center gap-3">
+                {revealedList.map((a) => (
+                  <div
+                    key={a.id}
+                    className="w-24 overflow-hidden rounded-2xl border-4 border-orange-400 bg-white text-center shadow-md"
+                  >
+                    <img
+                      src={a.img}
+                      alt={a.nombre}
+                      className="aspect-square w-full object-cover"
+                    />
+                    <p
+                      className="py-1 text-xs font-extrabold text-purple-700 uppercase"
+                      style={{ fontFamily: '"Baloo 2", system-ui, sans-serif' }}
+                    >
+                      {a.nombre}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
+
+// Export to silence unused warning when Button is not used elsewhere
+void Button;
