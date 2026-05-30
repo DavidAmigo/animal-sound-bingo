@@ -43,9 +43,11 @@ import leonAudio from "@/assets/audios/leon.mp3";
 import mariposaAudio from "@/assets/audios/mariposa.mp3";
 import monoAudio from "@/assets/audios/mono.mp3";
 import pandaAudio from "@/assets/audios/panda.mp3";
+import perroAudio from "@/assets/audios/perro.mp3";
 import pinguinoAudio from "@/assets/audios/pinguino.mp3";
 import ratonAudio from "@/assets/audios/raton.mp3";
 import serpienteAudio from "@/assets/audios/serpiente.mp3";
+import tortugaAudio from "@/assets/audios/tortuga.mp3";
 import inicioAudio from "@/assets/audios/inicio.mp3";
 
 // Cartones (solo carga interna, no se muestran)
@@ -71,27 +73,27 @@ type Animal = {
 };
 
 const animales: Animal[] = [
-  { id: "abeja", nombre: "Abeja", img: abejaImg, audio: abejaAudio, revealTime: 18.9 },
-  { id: "buho", nombre: "Búho", img: buhoImg, audio: buhoAudio, revealTime: 24.8 },
-  { id: "caballo", nombre: "Caballo", img: caballoImg, audio: caballoAudio, revealTime: 22.3 },
-  { id: "cerdito", nombre: "Cerdito", img: cerditoImg, audio: cerditoAudio, revealTime: 19.9 },
-  { id: "cocodrilo", nombre: "Cocodrilo", img: cocodriloImg, audio: cocodriloAudio, revealTime: 22.0 },
-  { id: "conejo", nombre: "Conejo", img: conejoImg, audio: conejoAudio, revealTime: 26.96 },
-  { id: "delfin", nombre: "Delfín", img: delfinImg, audio: delfinAudio, revealTime: 22.79 },
-  { id: "elefante", nombre: "Elefante", img: elefanteImg, audio: elefanteAudio, revealTime: 32.3 },
-  { id: "erizo", nombre: "Erizo", img: erizoImg, audio: erizoAudio, revealTime: 23.6 },
-  { id: "gato", nombre: "Gato", img: gatoImg, audio: gatoAudio, revealTime: 0 },
-  { id: "jirafa", nombre: "Jirafa", img: jirafaImg, audio: jirafaAudio, revealTime: 0 },
-  { id: "koala", nombre: "Koala", img: koalaImg, audio: koalaAudio, revealTime: 0 },
-  { id: "leon", nombre: "León", img: leonImg, audio: leonAudio, revealTime: 0 },
-  { id: "mariposa", nombre: "Mariposa", img: mariposaImg, audio: mariposaAudio, revealTime: 0 },
-  { id: "mono", nombre: "Mono", img: monoImg, audio: monoAudio, revealTime: 0 },
-  { id: "panda", nombre: "Panda", img: pandaImg, audio: pandaAudio, revealTime: 0 },
-  { id: "perro", nombre: "Perro", img: perroImg },
-  { id: "pinguino", nombre: "Pingüino", img: pinguinoImg, audio: pinguinoAudio, revealTime: 0 },
-  { id: "raton", nombre: "Ratón", img: ratonImg, audio: ratonAudio, revealTime: 0 },
-  { id: "serpiente", nombre: "Serpiente", img: serpienteImg, audio: serpienteAudio, revealTime: 0 },
-  { id: "tortuga", nombre: "Tortuga", img: tortugaImg },
+  { id: "abeja", nombre: "Abeja", img: abejaImg, audio: abejaAudio, revealTime: 24 },
+  { id: "buho", nombre: "Búho", img: buhoImg, audio: buhoAudio, revealTime: 34 },
+  { id: "caballo", nombre: "Caballo", img: caballoImg, audio: caballoAudio, revealTime: 33 },
+  { id: "cerdito", nombre: "Cerdito", img: cerditoImg, audio: cerditoAudio, revealTime: 29 },
+  { id: "cocodrilo", nombre: "Cocodrilo", img: cocodriloImg, audio: cocodriloAudio, revealTime: 29 },
+  { id: "conejo", nombre: "Conejo", img: conejoImg, audio: conejoAudio, revealTime: 31 },
+  { id: "delfin", nombre: "Delfín", img: delfinImg, audio: delfinAudio, revealTime: 31 },
+  { id: "elefante", nombre: "Elefante", img: elefanteImg, audio: elefanteAudio, revealTime: 27 },
+  { id: "erizo", nombre: "Erizo", img: erizoImg, audio: erizoAudio, revealTime: 29 },
+  { id: "gato", nombre: "Gato", img: gatoImg, audio: gatoAudio, revealTime: 32 },
+  { id: "jirafa", nombre: "Jirafa", img: jirafaImg, audio: jirafaAudio, revealTime: 39 },
+  { id: "koala", nombre: "Koala", img: koalaImg, audio: koalaAudio, revealTime: 26 },
+  { id: "leon", nombre: "León", img: leonImg, audio: leonAudio, revealTime: 34 },
+  { id: "mariposa", nombre: "Mariposa", img: mariposaImg, audio: mariposaAudio, revealTime: 37 },
+  { id: "mono", nombre: "Mono", img: monoImg, audio: monoAudio, revealTime: 29 },
+  { id: "panda", nombre: "Panda", img: pandaImg, audio: pandaAudio, revealTime: 32 },
+  { id: "perro", nombre: "Perro", img: perroImg, audio: perroAudio, revealTime: 29 },
+  { id: "pinguino", nombre: "Pingüino", img: pinguinoImg, audio: pinguinoAudio, revealTime: 39 },
+  { id: "raton", nombre: "Ratón", img: ratonImg, audio: ratonAudio, revealTime: 23 },
+  { id: "serpiente", nombre: "Serpiente", img: serpienteImg, audio: serpienteAudio, revealTime: 34 },
+  { id: "tortuga", nombre: "Tortuga", img: tortugaImg, audio: tortugaAudio, revealTime: 32 },
 ];
 
 export const Route = createFileRoute("/")({
