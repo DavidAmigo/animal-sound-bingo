@@ -121,26 +121,43 @@ function FunButton({
   onClick?: () => void;
   disabled?: boolean;
 }) {
-  const palette: Record<FunBtnColor, string> = {
-    orange: "from-orange-400 to-orange-500 border-orange-600",
-    green: "from-green-400 to-green-500 border-green-600",
-    blue: "from-sky-400 to-blue-500 border-blue-600",
-    pink: "from-pink-400 to-pink-500 border-pink-600",
+  const palette: Record<FunBtnColor, { from: string; to: string; ring: string; iconBg: string; iconColor: string }> = {
+    orange: { from: "#ffb547", to: "#ff7a00", ring: "#c2410c", iconBg: "#ffffff", iconColor: "#ff7a00" },
+    green:  { from: "#9be36b", to: "#3fa531", ring: "#166534", iconBg: "#ffffff", iconColor: "#15803d" },
+    blue:   { from: "#7fd0ff", to: "#2b8ee0", ring: "#1d4ed8", iconBg: "#ffffff", iconColor: "#2563eb" },
+    pink:   { from: "#ff8fc4", to: "#ec4899", ring: "#9d174d", iconBg: "#ffffff", iconColor: "#db2777" },
   };
+  const c = palette[color];
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`group relative flex items-center gap-2 rounded-full border-b-[6px] bg-gradient-to-b px-5 py-3 text-white font-extrabold uppercase tracking-wide shadow-lg transition-transform hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2 disabled:opacity-50 disabled:cursor-not-allowed ${palette[color]}`}
-      style={{ textShadow: "1px 2px 0 rgba(0,0,0,0.25)" }}
+      className="group relative inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-white font-extrabold uppercase tracking-wide transition-transform hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
+      style={{
+        background: `linear-gradient(180deg, ${c.from} 0%, ${c.to} 100%)`,
+        border: "4px solid #ffffff",
+        boxShadow: `0 0 0 3px ${c.ring}, 0 6px 0 rgba(0,0,0,0.18), 0 8px 16px rgba(0,0,0,0.2)`,
+        textShadow: "1px 2px 0 rgba(0,0,0,0.3)",
+      }}
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-xl shadow-inner">
+      <span
+        className="flex items-center justify-center rounded-full text-base sm:text-lg font-black"
+        style={{
+          width: "clamp(28px, 3.2vw, 38px)",
+          height: "clamp(28px, 3.2vw, 38px)",
+          background: c.iconBg,
+          color: c.iconColor,
+          border: `2px solid ${c.ring}`,
+          boxShadow: "inset 0 -2px 0 rgba(0,0,0,0.08)",
+        }}
+      >
         {icon}
       </span>
-      <span className="text-sm sm:text-base leading-tight text-left">{children}</span>
+      <span className="text-xs sm:text-sm leading-tight text-left whitespace-nowrap">{children}</span>
     </button>
   );
 }
+
 
 function Index() {
   const conAudio = useMemo(() => animales.filter((a) => a.audio), []);
