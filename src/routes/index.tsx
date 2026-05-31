@@ -319,7 +319,7 @@ function Index() {
           })}
         </h1>
         <div className="flex flex-wrap justify-center gap-2">
-          <FunButton color="orange" icon="▶" onClick={iniciarBingo}>
+          <FunButton color="orange" icon="▶" onClick={() => setConfirmAction("iniciar")}>
             Iniciar Bingo
           </FunButton>
           <FunButton
@@ -338,7 +338,7 @@ function Index() {
           >
             {isPlaying ? "Pausa" : "Play"}
           </FunButton>
-          <FunButton color="pink" icon="♻️" onClick={reiniciar}>
+          <FunButton color="pink" icon="♻️" onClick={() => setConfirmAction("reiniciar")}>
             Reiniciar
           </FunButton>
         </div>
