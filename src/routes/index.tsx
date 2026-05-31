@@ -491,6 +491,41 @@ function Index() {
           )}
         </div>
       </section>
+
+      {/* Botones laterales de celebración */}
+      <div className="fixed right-2 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-3">
+        <FunButton color="blue" icon="🎉" onClick={() => playCelebracion(celebracionNinoAudio)}>
+          Bingo Niño
+        </FunButton>
+        <FunButton color="pink" icon="🎉" onClick={() => playCelebracion(celebracionNinaAudio)}>
+          Bingo Niña
+        </FunButton>
+      </div>
+
+      <AlertDialog open={confirmAction !== null} onOpenChange={(o) => !o && setConfirmAction(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAction === "iniciar"
+                ? "Vas a iniciar una nueva partida de bingo."
+                : "Vas a reiniciar la partida actual y se perderá el progreso."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>No</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (confirmAction === "iniciar") iniciarBingo();
+                else if (confirmAction === "reiniciar") reiniciar();
+                setConfirmAction(null);
+              }}
+            >
+              Sí
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
