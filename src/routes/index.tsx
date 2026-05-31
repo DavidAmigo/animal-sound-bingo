@@ -494,15 +494,8 @@ function Index() {
         </div>
       </section>
 
-      {/* Botones laterales de celebración */}
-      <div className="fixed right-[-6px] top-[23%] z-40 flex flex-col gap-3">
-        <FunButton color="blue" icon="🎉" onClick={() => playCelebracion(celebracionNinoAudio)} small>
-          Bingo Niño
-        </FunButton>
-        <FunButton color="pink" icon="🎉" onClick={() => playCelebracion(celebracionNinaAudio)} small>
-          Bingo Niña
-        </FunButton>
-      </div>
+
+
 
       {/* Diálogo de confirmación infantil tipo bocadillo */}
       {confirmAction !== null && (
