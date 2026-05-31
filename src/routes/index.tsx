@@ -58,6 +58,8 @@ import ratonAudio from "@/assets/audios/raton.mp3";
 import serpienteAudio from "@/assets/audios/serpiente.mp3";
 import tortugaAudio from "@/assets/audios/tortuga.mp3";
 import inicioAudio from "@/assets/audios/inicio.mp3";
+import celebracionNinoAudio from "@/assets/audios/celebracion_nino.mp3";
+import celebracionNinaAudio from "@/assets/audios/celebracion_nina.mp3";
 
 import fondoBingo from "@/assets/fondo-bingo.png";
 import interrogacionImg from "@/assets/interrogacion.png";
