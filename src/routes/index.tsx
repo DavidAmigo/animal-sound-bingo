@@ -265,6 +265,7 @@ function Index() {
 
   const reiniciar = () => {
     stopAudio();
+    setCelebrating(null);
     setCalled([]);
     setRevealedList([]);
     setCurrent(null);
