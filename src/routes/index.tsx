@@ -285,7 +285,7 @@ function Index() {
           className="inline-block whitespace-nowrap font-black uppercase leading-none"
           style={{
             fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
-            fontSize: "clamp(1.2rem, 4.2vw, 2.8rem)",
+            fontSize: "clamp(1.8rem, 6vw, 4rem)",
             letterSpacing: "0.04em",
             WebkitTextStroke: "2.5px #ffffff",
             filter:
