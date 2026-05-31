@@ -1,16 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 
 // Animal images
 import abejaImg from "@/assets/animales/abeja.jpg";
@@ -126,12 +116,14 @@ function FunButton({
   children,
   onClick,
   disabled,
+  small,
 }: {
   color: FunBtnColor;
   icon: string;
   children: React.ReactNode;
   onClick?: () => void;
   disabled?: boolean;
+  small?: boolean;
 }) {
   const palette: Record<FunBtnColor, { from: string; to: string; ring: string; iconBg: string; iconColor: string }> = {
     orange: { from: "#ffb547", to: "#ff7a00", ring: "#c2410c", iconBg: "#ffffff", iconColor: "#ff7a00" },
@@ -144,7 +136,7 @@ function FunButton({
     <button
       onClick={onClick}
       disabled={disabled}
-      className="group relative inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-white font-extrabold uppercase tracking-wide transition-transform hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed"
+      className={`group relative inline-flex items-center gap-2 rounded-full font-extrabold uppercase tracking-wide transition-transform hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed ${small ? "px-2 py-1 text-[10px] sm:text-xs" : "px-3 py-1.5 text-xs sm:text-sm"}`}
       style={{
         background: `linear-gradient(180deg, ${c.from} 0%, ${c.to} 100%)`,
         border: "4px solid #ffffff",
@@ -153,10 +145,11 @@ function FunButton({
       }}
     >
       <span
-        className="flex items-center justify-center rounded-full text-base sm:text-lg font-black"
+        className="flex items-center justify-center rounded-full font-black"
         style={{
-          width: "clamp(28px, 3.2vw, 38px)",
-          height: "clamp(28px, 3.2vw, 38px)",
+          width: small ? "clamp(20px, 2.4vw, 28px)" : "clamp(28px, 3.2vw, 38px)",
+          height: small ? "clamp(20px, 2.4vw, 28px)" : "clamp(28px, 3.2vw, 38px)",
+          fontSize: small ? "clamp(10px, 1.4vw, 14px)" : "clamp(14px, 2vw, 18px)",
           background: c.iconBg,
           color: c.iconColor,
           border: `2px solid ${c.ring}`,
@@ -165,7 +158,7 @@ function FunButton({
       >
         {icon}
       </span>
-      <span className="text-xs sm:text-sm leading-tight text-left whitespace-nowrap">{children}</span>
+      <span className="leading-tight text-left whitespace-nowrap">{children}</span>
     </button>
   );
 }
@@ -493,39 +486,118 @@ function Index() {
       </section>
 
       {/* Botones laterales de celebración */}
-      <div className="fixed right-2 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-3">
-        <FunButton color="blue" icon="🎉" onClick={() => playCelebracion(celebracionNinoAudio)}>
+      <div className="fixed right-[-6px] top-1/2 -translate-y-1/2 z-40 flex flex-col gap-3">
+        <FunButton color="blue" icon="🎉" onClick={() => playCelebracion(celebracionNinoAudio)} small>
           Bingo Niño
         </FunButton>
-        <FunButton color="pink" icon="🎉" onClick={() => playCelebracion(celebracionNinaAudio)}>
+        <FunButton color="pink" icon="🎉" onClick={() => playCelebracion(celebracionNinaAudio)} small>
           Bingo Niña
         </FunButton>
       </div>
 
-      <AlertDialog open={confirmAction !== null} onOpenChange={(o) => !o && setConfirmAction(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {confirmAction === "iniciar"
-                ? "Vas a iniciar una nueva partida de bingo."
-                : "Vas a reiniciar la partida actual y se perderá el progreso."}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>No</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (confirmAction === "iniciar") iniciarBingo();
-                else if (confirmAction === "reiniciar") reiniciar();
-                setConfirmAction(null);
+      {/* Diálogo de confirmación infantil tipo bocadillo */}
+      {confirmAction !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setConfirmAction(null)}
+          />
+          <div
+            className="relative z-10 mx-4 max-w-sm w-full text-center"
+            style={{
+              filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.3))",
+            }}
+          >
+            <div
+              className="rounded-[2rem] border-[6px] border-white p-6"
+              style={{
+                background: "linear-gradient(180deg, #fff8d6 0%, #ffe9a8 100%)",
+                boxShadow: "0 8px 0 rgba(194,65,12,0.4), inset 0 -4px 0 rgba(255,255,255,0.6)",
               }}
             >
-              Sí
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+              <h2
+                className="font-black uppercase leading-none mb-3"
+                style={{
+                  fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
+                  fontSize: "clamp(1.4rem, 5vw, 2.2rem)",
+                  color: "#6d28d9",
+                  textShadow: "2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff",
+                }}
+              >
+                ¿Estás seguro?
+              </h2>
+              <p
+                className="font-extrabold leading-tight mb-5"
+                style={{
+                  fontFamily: '"Baloo 2", system-ui, sans-serif',
+                  fontSize: "clamp(0.9rem, 3vw, 1.2rem)",
+                  color: "#4a3b2a",
+                }}
+              >
+                {confirmAction === "iniciar"
+                  ? "¡Vas a empezar una nueva partida de bingo!"
+                  : "¡Vas a reiniciar la partida y se borrará todo el progreso!"}
+              </p>
+              <div className="flex justify-center gap-3">
+                <button
+                  onClick={() => setConfirmAction(null)}
+                  className="rounded-full px-5 py-2 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                  style={{
+                    fontFamily: '"Baloo 2", system-ui, sans-serif',
+                    fontSize: "clamp(0.85rem, 2.5vw, 1.1rem)",
+                    background: "linear-gradient(180deg, #a0a0a0 0%, #737373 100%)",
+                    border: "4px solid #ffffff",
+                    boxShadow: "0 0 0 3px #525252, 0 5px 0 rgba(0,0,0,0.2)",
+                    textShadow: "1px 1px 0 rgba(0,0,0,0.3)",
+                  }}
+                >
+                  ¡No!
+                </button>
+                <button
+                  onClick={() => {
+                    if (confirmAction === "iniciar") iniciarBingo();
+                    else if (confirmAction === "reiniciar") reiniciar();
+                    setConfirmAction(null);
+                  }}
+                  className="rounded-full px-5 py-2 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                  style={{
+                    fontFamily: '"Baloo 2", system-ui, sans-serif',
+                    fontSize: "clamp(0.85rem, 2.5vw, 1.1rem)",
+                    background: "linear-gradient(180deg, #9be36b 0%, #3fa531 100%)",
+                    border: "4px solid #ffffff",
+                    boxShadow: "0 0 0 3px #166534, 0 5px 0 rgba(0,0,0,0.2)",
+                    textShadow: "1px 1px 0 rgba(0,0,0,0.3)",
+                  }}
+                >
+                  ¡Sí!
+                </button>
+              </div>
+            </div>
+            {/* Colita del bocadillo */}
+            <div
+              className="mx-auto -mt-1"
+              style={{
+                width: 0,
+                height: 0,
+                borderLeft: "16px solid transparent",
+                borderRight: "16px solid transparent",
+                borderTop: "20px solid #ffe9a8",
+                filter: "drop-shadow(0 4px 0 rgba(194,65,12,0.4))",
+              }}
+            />
+            <div
+              className="mx-auto -mt-[22px]"
+              style={{
+                width: 0,
+                height: 0,
+                borderLeft: "16px solid transparent",
+                borderRight: "16px solid transparent",
+                borderTop: "20px solid #fff8d6",
+              }}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
