@@ -181,6 +181,15 @@ function Index() {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [songPlaying, setSongPlaying] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<null | "iniciar" | "reiniciar">(null);
+
+  const playCelebracion = (src: string) => {
+    stopAudio();
+    const a = new Audio(src);
+    audioRef.current = a;
+    a.onended = () => setIsPlaying(false);
+    a.play().then(() => setIsPlaying(true)).catch(() => {});
+  };
 
   const remaining = conAudio.filter((a) => !called.some((c) => c.id === a.id));
 
