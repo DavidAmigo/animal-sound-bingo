@@ -339,7 +339,16 @@ function Index() {
 
       {/* ZONA CENTRAL: panel principal (flex-1, ocupa todo el alto disponible) */}
       <main className="flex-1 min-h-0 w-full px-2 py-1 flex items-stretch justify-center">
-        <div className="w-full max-w-3xl flex">
+        <div className="relative w-full max-w-3xl flex">
+          {/* Botones laterales de celebración pegados al marco */}
+          <div className="absolute left-full top-1/2 -translate-y-1/2 ml-1 sm:ml-2 z-40 flex flex-col gap-2">
+            <FunButton color="blue" icon="🎉" onClick={() => playCelebracion(celebracionNinoAudio)} small>
+              Bingo Niño
+            </FunButton>
+            <FunButton color="pink" icon="🎉" onClick={() => playCelebracion(celebracionNinaAudio)} small>
+              Bingo Niña
+            </FunButton>
+          </div>
           <div
             className="relative rounded-[1.5rem] p-1.5 w-full flex"
             style={{
@@ -485,15 +494,8 @@ function Index() {
         </div>
       </section>
 
-      {/* Botones laterales de celebración */}
-      <div className="fixed right-[-6px] top-[23%] z-40 flex flex-col gap-3">
-        <FunButton color="blue" icon="🎉" onClick={() => playCelebracion(celebracionNinoAudio)} small>
-          Bingo Niño
-        </FunButton>
-        <FunButton color="pink" icon="🎉" onClick={() => playCelebracion(celebracionNinaAudio)} small>
-          Bingo Niña
-        </FunButton>
-      </div>
+
+
 
       {/* Diálogo de confirmación infantil tipo bocadillo */}
       {confirmAction !== null && (
