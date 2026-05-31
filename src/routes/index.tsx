@@ -1,6 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 // Animal images
 import abejaImg from "@/assets/animales/abeja.jpg";
@@ -48,6 +58,8 @@ import ratonAudio from "@/assets/audios/raton.mp3";
 import serpienteAudio from "@/assets/audios/serpiente.mp3";
 import tortugaAudio from "@/assets/audios/tortuga.mp3";
 import inicioAudio from "@/assets/audios/inicio.mp3";
+import celebracionNinoAudio from "@/assets/audios/celebracion_nino.mp3";
+import celebracionNinaAudio from "@/assets/audios/celebracion_nina.mp3";
 
 import fondoBingo from "@/assets/fondo-bingo.png";
 import interrogacionImg from "@/assets/interrogacion.png";
@@ -169,6 +181,15 @@ function Index() {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [songPlaying, setSongPlaying] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<null | "iniciar" | "reiniciar">(null);
+
+  const playCelebracion = (src: string) => {
+    stopAudio();
+    const a = new Audio(src);
+    audioRef.current = a;
+    a.onended = () => setIsPlaying(false);
+    a.play().then(() => setIsPlaying(true)).catch(() => {});
+  };
 
   const remaining = conAudio.filter((a) => !called.some((c) => c.id === a.id));
 
@@ -264,7 +285,7 @@ function Index() {
           className="inline-block whitespace-nowrap font-black uppercase leading-none"
           style={{
             fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
-            fontSize: "clamp(1.2rem, 4.2vw, 2.8rem)",
+            fontSize: "clamp(1.8rem, 6vw, 4rem)",
             letterSpacing: "0.04em",
             WebkitTextStroke: "2.5px #ffffff",
             filter:
@@ -298,7 +319,7 @@ function Index() {
           })}
         </h1>
         <div className="flex flex-wrap justify-center gap-2">
-          <FunButton color="orange" icon="▶" onClick={iniciarBingo}>
+          <FunButton color="orange" icon="▶" onClick={() => setConfirmAction("iniciar")}>
             Iniciar Bingo
           </FunButton>
           <FunButton
@@ -317,7 +338,7 @@ function Index() {
           >
             {isPlaying ? "Pausa" : "Play"}
           </FunButton>
-          <FunButton color="pink" icon="♻️" onClick={reiniciar}>
+          <FunButton color="pink" icon="♻️" onClick={() => setConfirmAction("reiniciar")}>
             Reiniciar
           </FunButton>
         </div>
@@ -470,6 +491,41 @@ function Index() {
           )}
         </div>
       </section>
+
+      {/* Botones laterales de celebración */}
+      <div className="fixed right-2 top-1/2 -translate-y-1/2 z-40 flex flex-col gap-3">
+        <FunButton color="blue" icon="🎉" onClick={() => playCelebracion(celebracionNinoAudio)}>
+          Bingo Niño
+        </FunButton>
+        <FunButton color="pink" icon="🎉" onClick={() => playCelebracion(celebracionNinaAudio)}>
+          Bingo Niña
+        </FunButton>
+      </div>
+
+      <AlertDialog open={confirmAction !== null} onOpenChange={(o) => !o && setConfirmAction(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {confirmAction === "iniciar"
+                ? "Vas a iniciar una nueva partida de bingo."
+                : "Vas a reiniciar la partida actual y se perderá el progreso."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>No</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (confirmAction === "iniciar") iniciarBingo();
+                else if (confirmAction === "reiniciar") reiniciar();
+                setConfirmAction(null);
+              }}
+            >
+              Sí
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
