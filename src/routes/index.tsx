@@ -216,6 +216,7 @@ function Index() {
 
   const iniciarBingo = () => {
     stopAudio();
+    setCelebrating(null);
     setStarted(true);
     setCalled([]);
     setRevealedList([]);
