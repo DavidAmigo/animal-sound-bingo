@@ -50,6 +50,9 @@ import tortugaAudio from "@/assets/audios/tortuga.mp3";
 import inicioAudio from "@/assets/audios/inicio.mp3";
 import celebracionNinoAudio from "@/assets/audios/celebracion_nino.mp3";
 import celebracionNinaAudio from "@/assets/audios/celebracion_nina.mp3";
+import bingoCampeonAudio from "@/assets/audios/bingo_campeon.mp3";
+import bingoCampeonaAudio from "@/assets/audios/bingo_campeona.mp3";
+import celebracionVideo from "@/assets/videos/celebracion_bingo.mp4";
 
 import fondoBingo from "@/assets/fondo-bingo.png";
 import interrogacionImg from "@/assets/interrogacion.png";
@@ -175,12 +178,18 @@ function Index() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [songPlaying, setSongPlaying] = useState(false);
   const [confirmAction, setConfirmAction] = useState<null | "iniciar" | "reiniciar">(null);
+  const [celebrating, setCelebrating] = useState<null | "nino" | "nina">(null);
 
-  const playCelebracion = (src: string) => {
+  const playCelebracion = (kind: "nino" | "nina") => {
     stopAudio();
+    setCelebrating(kind);
+    const src = kind === "nino" ? bingoCampeonAudio : bingoCampeonaAudio;
     const a = new Audio(src);
     audioRef.current = a;
-    a.onended = () => setIsPlaying(false);
+    a.onended = () => {
+      setIsPlaying(false);
+      setCelebrating(null);
+    };
     a.play().then(() => setIsPlaying(true)).catch(() => {});
   };
 
@@ -342,10 +351,10 @@ function Index() {
         <div className="relative w-full max-w-3xl flex">
           {/* Botones laterales de celebración pegados al marco */}
           <div className="absolute left-full top-1/2 -translate-y-1/2 ml-1 sm:ml-2 z-40 flex flex-col gap-2">
-            <FunButton color="blue" icon="🎉" onClick={() => playCelebracion(celebracionNinoAudio)} small>
+            <FunButton color="blue" icon="🎉" onClick={() => playCelebracion("nino")} small>
               Bingo Niño
             </FunButton>
-            <FunButton color="pink" icon="🎉" onClick={() => playCelebracion(celebracionNinaAudio)} small>
+            <FunButton color="pink" icon="🎉" onClick={() => playCelebracion("nina")} small>
               Bingo Niña
             </FunButton>
           </div>
@@ -366,7 +375,16 @@ function Index() {
               }}
             >
               <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
-                {current ? (
+                {celebrating ? (
+                  <video
+                    src={celebracionVideo}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    className="min-h-0 max-h-full w-auto max-w-full rounded-3xl border-4 border-white object-contain shadow-xl"
+                  />
+                ) : current ? (
                   revealed ? (
                     <>
                       <img
