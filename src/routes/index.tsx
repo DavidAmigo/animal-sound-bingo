@@ -266,6 +266,14 @@ function Index() {
     a.onended = () => {
       setIsPlaying(false);
       audioRef.current = null;
+      if (modeRef.current === "auto" && queueRef.current.length > 0) {
+        phaseRef.current = "waiting";
+        setIsPlaying(true);
+        autoTimerRef.current = setTimeout(() => {
+          autoTimerRef.current = null;
+          siguienteAnimal();
+        }, autoDelayRef.current * 1000);
+      }
     };
     a.play().then(() => setIsPlaying(true)).catch(() => {});
   };
