@@ -57,17 +57,14 @@ import celebracionVideo from "@/assets/videos/celebracion_bingo.mp4";
 import fondoBingo from "@/assets/fondo-bingo.png";
 import interrogacionImg from "@/assets/interrogacion.png";
 
-const cartonModules = import.meta.glob("@/assets/cartones/*.jpg", {
-  eager: true,
-  import: "default",
-}) as Record<string, string>;
-
-export const cartones = Object.entries(cartonModules)
-  .map(([path, src]) => {
-    const m = path.match(/carton_(\d+)\.jpg$/);
-    return { num: m ? parseInt(m[1], 10) : 0, src, animales: [] as string[] };
-  })
-  .sort((a, b) => a.num - b.num);
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 type Animal = {
   id: string;
