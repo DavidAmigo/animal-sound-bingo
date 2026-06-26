@@ -178,6 +178,28 @@ function Index() {
   const [confirmAction, setConfirmAction] = useState<null | "iniciar" | "reiniciar">(null);
   const [celebrating, setCelebrating] = useState<null | "nino" | "nina">(null);
 
+  // Modo de juego
+  const [mode, setMode] = useState<"manual" | "auto">("manual");
+  const [autoDelay, setAutoDelay] = useState<number>(3); // segundos
+  const modeRef = useRef(mode);
+  const autoDelayRef = useRef(autoDelay);
+  useEffect(() => { modeRef.current = mode; }, [mode]);
+  useEffect(() => { autoDelayRef.current = autoDelay; }, [autoDelay]);
+
+  // Estado del avance automático
+  const autoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // "playing" = audio sonando; "waiting" = audio terminó y esperando para pasar; "idle" = ninguno
+  const phaseRef = useRef<"playing" | "waiting" | "idle">("idle");
+  const queueRef = useRef<Animal[]>([]);
+  useEffect(() => { queueRef.current = queue; }, [queue]);
+
+  const clearAutoTimer = () => {
+    if (autoTimerRef.current) {
+      clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+  };
+
   const playCelebracion = (kind: "nino" | "nina") => {
     stopAudio();
     setCelebrating(kind);
@@ -194,10 +216,24 @@ function Index() {
   const remaining = queue;
 
   const playAudio = () => {
-    audioRef.current?.play().then(() => setIsPlaying(true)).catch(() => {});
+    // Reanudar: si hay audio pausado, continuarlo. Si estamos en fase de espera
+    // (auto, entre animales), reprogramar el avance.
+    if (audioRef.current) {
+      audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+      return;
+    }
+    if (modeRef.current === "auto" && phaseRef.current === "waiting" && queueRef.current.length > 0) {
+      clearAutoTimer();
+      autoTimerRef.current = setTimeout(() => {
+        autoTimerRef.current = null;
+        siguienteAnimal();
+      }, autoDelayRef.current * 1000);
+      setIsPlaying(true);
+    }
   };
   const pauseAudio = () => {
     audioRef.current?.pause();
+    clearAutoTimer();
     setIsPlaying(false);
   };
 
@@ -208,6 +244,8 @@ function Index() {
       audioRef.current.onended = null;
       audioRef.current = null;
     }
+    clearAutoTimer();
+    phaseRef.current = "idle";
     setIsPlaying(false);
     setSongPlaying(false);
   };
@@ -216,21 +254,28 @@ function Index() {
     stopAudio();
     setCelebrating(null);
     setStarted(true);
-    setQueue(shuffle(conAudio));
+    const newQueue = shuffle(conAudio);
+    setQueue(newQueue);
+    queueRef.current = newQueue;
     setCalled([]);
     setRevealedList([]);
     setCurrent(null);
     setRevealed(false);
     const a = new Audio(inicioAudio);
     audioRef.current = a;
-    a.onended = () => setIsPlaying(false);
+    a.onended = () => {
+      setIsPlaying(false);
+      audioRef.current = null;
+    };
     a.play().then(() => setIsPlaying(true)).catch(() => {});
   };
 
   const siguienteAnimal = () => {
-    if (queue.length === 0) return;
+    const q = queueRef.current;
+    if (q.length === 0) return;
     stopAudio();
-    const [pick, ...rest] = queue;
+    const [pick, ...rest] = q;
+    queueRef.current = rest;
     setQueue(rest);
     setCurrent(pick);
     setCalled((c) => [...c, pick]);
@@ -238,6 +283,7 @@ function Index() {
     if (pick.audio) {
       const a = new Audio(pick.audio);
       audioRef.current = a;
+      phaseRef.current = "playing";
       setSongPlaying(true);
       const reveal = pick.revealTime ?? 0;
       let done = false;
@@ -251,8 +297,21 @@ function Index() {
         }
       };
       a.onended = () => {
-        setIsPlaying(false);
         setSongPlaying(false);
+        audioRef.current = null;
+        // Avance automático
+        if (modeRef.current === "auto" && queueRef.current.length > 0) {
+          phaseRef.current = "waiting";
+          setIsPlaying(true);
+          clearAutoTimer();
+          autoTimerRef.current = setTimeout(() => {
+            autoTimerRef.current = null;
+            siguienteAnimal();
+          }, autoDelayRef.current * 1000);
+        } else {
+          phaseRef.current = "idle";
+          setIsPlaying(false);
+        }
       };
       a.play().then(() => setIsPlaying(true)).catch(() => setSongPlaying(false));
     } else {
@@ -267,6 +326,7 @@ function Index() {
     stopAudio();
     setCelebrating(null);
     setQueue([]);
+    queueRef.current = [];
     setCalled([]);
     setRevealedList([]);
     setCurrent(null);
@@ -347,7 +407,75 @@ function Index() {
             Reiniciar
           </FunButton>
         </div>
+
+        {/* Panel de Opciones (antes de iniciar la partida) */}
+        {!started && (
+          <div
+            className="mx-auto mt-1 flex flex-wrap items-center justify-center gap-2 rounded-full border-[3px] border-white px-3 py-1.5"
+            style={{
+              background: "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,237,213,0.85) 100%)",
+              boxShadow: "0 4px 0 rgba(194,65,12,0.35), 0 6px 14px rgba(0,0,0,0.18)",
+              fontFamily: '"Baloo 2", system-ui, sans-serif',
+            }}
+          >
+            <span className="font-black uppercase text-purple-700 text-xs sm:text-sm tracking-wide">
+              ⚙️ Modo:
+            </span>
+            <div className="flex gap-1">
+              {(["manual", "auto"] as const).map((m) => (
+                <button
+                  key={m}
+                  onClick={() => setMode(m)}
+                  className="rounded-full px-3 py-1 text-xs sm:text-sm font-extrabold uppercase transition-transform hover:-translate-y-0.5"
+                  style={{
+                    background: mode === m
+                      ? "linear-gradient(180deg, #9be36b 0%, #3fa531 100%)"
+                      : "linear-gradient(180deg, #e5e7eb 0%, #cbd5e1 100%)",
+                    color: mode === m ? "#fff" : "#475569",
+                    border: "3px solid #ffffff",
+                    boxShadow: mode === m
+                      ? "0 0 0 2px #166534, 0 3px 0 rgba(0,0,0,0.18)"
+                      : "0 0 0 2px #94a3b8, 0 3px 0 rgba(0,0,0,0.15)",
+                    textShadow: mode === m ? "1px 1px 0 rgba(0,0,0,0.3)" : "none",
+                  }}
+                >
+                  {m === "manual" ? "Manual" : "Automático"}
+                </button>
+              ))}
+            </div>
+            {mode === "auto" && (
+              <>
+                <span className="font-black uppercase text-purple-700 text-xs sm:text-sm tracking-wide ml-1">
+                  ⏱ Espera:
+                </span>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setAutoDelay(s)}
+                      className="rounded-full w-8 h-8 text-xs font-extrabold transition-transform hover:-translate-y-0.5"
+                      style={{
+                        background: autoDelay === s
+                          ? "linear-gradient(180deg, #7fd0ff 0%, #2b8ee0 100%)"
+                          : "linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%)",
+                        color: autoDelay === s ? "#fff" : "#475569",
+                        border: "2px solid #ffffff",
+                        boxShadow: autoDelay === s
+                          ? "0 0 0 2px #1d4ed8, 0 3px 0 rgba(0,0,0,0.18)"
+                          : "0 0 0 2px #94a3b8, 0 2px 0 rgba(0,0,0,0.15)",
+                        textShadow: autoDelay === s ? "1px 1px 0 rgba(0,0,0,0.3)" : "none",
+                      }}
+                    >
+                      {s}s
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </header>
+
 
       {/* ZONA CENTRAL: panel principal (flex-1, ocupa todo el alto disponible) */}
       <main className="flex-1 min-h-0 w-full px-2 py-1 flex items-stretch justify-center">
