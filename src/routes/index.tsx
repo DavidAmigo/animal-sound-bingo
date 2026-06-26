@@ -166,6 +166,7 @@ function FunButton({
 
 function Index() {
   const conAudio = useMemo(() => animales.filter((a) => a.audio), []);
+  const [queue, setQueue] = useState<Animal[]>([]);
   const [called, setCalled] = useState<Animal[]>([]);
   const [revealedList, setRevealedList] = useState<Animal[]>([]);
   const [current, setCurrent] = useState<Animal | null>(null);
@@ -190,7 +191,7 @@ function Index() {
     a.play().then(() => setIsPlaying(true)).catch(() => {});
   };
 
-  const remaining = conAudio.filter((a) => !called.some((c) => c.id === a.id));
+  const remaining = queue;
 
   const playAudio = () => {
     audioRef.current?.play().then(() => setIsPlaying(true)).catch(() => {});
@@ -215,6 +216,7 @@ function Index() {
     stopAudio();
     setCelebrating(null);
     setStarted(true);
+    setQueue(shuffle(conAudio));
     setCalled([]);
     setRevealedList([]);
     setCurrent(null);
@@ -226,9 +228,10 @@ function Index() {
   };
 
   const siguienteAnimal = () => {
-    if (remaining.length === 0) return;
+    if (queue.length === 0) return;
     stopAudio();
-    const pick = remaining[Math.floor(Math.random() * remaining.length)];
+    const [pick, ...rest] = queue;
+    setQueue(rest);
     setCurrent(pick);
     setCalled((c) => [...c, pick]);
     setRevealed(false);
@@ -263,6 +266,7 @@ function Index() {
   const reiniciar = () => {
     stopAudio();
     setCelebrating(null);
+    setQueue([]);
     setCalled([]);
     setRevealedList([]);
     setCurrent(null);
