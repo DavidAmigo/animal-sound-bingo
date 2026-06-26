@@ -178,6 +178,28 @@ function Index() {
   const [confirmAction, setConfirmAction] = useState<null | "iniciar" | "reiniciar">(null);
   const [celebrating, setCelebrating] = useState<null | "nino" | "nina">(null);
 
+  // Modo de juego
+  const [mode, setMode] = useState<"manual" | "auto">("manual");
+  const [autoDelay, setAutoDelay] = useState<number>(3); // segundos
+  const modeRef = useRef(mode);
+  const autoDelayRef = useRef(autoDelay);
+  useEffect(() => { modeRef.current = mode; }, [mode]);
+  useEffect(() => { autoDelayRef.current = autoDelay; }, [autoDelay]);
+
+  // Estado del avance automático
+  const autoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // "playing" = audio sonando; "waiting" = audio terminó y esperando para pasar; "idle" = ninguno
+  const phaseRef = useRef<"playing" | "waiting" | "idle">("idle");
+  const queueRef = useRef<Animal[]>([]);
+  useEffect(() => { queueRef.current = queue; }, [queue]);
+
+  const clearAutoTimer = () => {
+    if (autoTimerRef.current) {
+      clearTimeout(autoTimerRef.current);
+      autoTimerRef.current = null;
+    }
+  };
+
   const playCelebracion = (kind: "nino" | "nina") => {
     stopAudio();
     setCelebrating(kind);
@@ -194,10 +216,24 @@ function Index() {
   const remaining = queue;
 
   const playAudio = () => {
-    audioRef.current?.play().then(() => setIsPlaying(true)).catch(() => {});
+    // Reanudar: si hay audio pausado, continuarlo. Si estamos en fase de espera
+    // (auto, entre animales), reprogramar el avance.
+    if (audioRef.current) {
+      audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {});
+      return;
+    }
+    if (modeRef.current === "auto" && phaseRef.current === "waiting" && queueRef.current.length > 0) {
+      clearAutoTimer();
+      autoTimerRef.current = setTimeout(() => {
+        autoTimerRef.current = null;
+        siguienteAnimal();
+      }, autoDelayRef.current * 1000);
+      setIsPlaying(true);
+    }
   };
   const pauseAudio = () => {
     audioRef.current?.pause();
+    clearAutoTimer();
     setIsPlaying(false);
   };
 
@@ -208,6 +244,8 @@ function Index() {
       audioRef.current.onended = null;
       audioRef.current = null;
     }
+    clearAutoTimer();
+    phaseRef.current = "idle";
     setIsPlaying(false);
     setSongPlaying(false);
   };
@@ -216,21 +254,28 @@ function Index() {
     stopAudio();
     setCelebrating(null);
     setStarted(true);
-    setQueue(shuffle(conAudio));
+    const newQueue = shuffle(conAudio);
+    setQueue(newQueue);
+    queueRef.current = newQueue;
     setCalled([]);
     setRevealedList([]);
     setCurrent(null);
     setRevealed(false);
     const a = new Audio(inicioAudio);
     audioRef.current = a;
-    a.onended = () => setIsPlaying(false);
+    a.onended = () => {
+      setIsPlaying(false);
+      audioRef.current = null;
+    };
     a.play().then(() => setIsPlaying(true)).catch(() => {});
   };
 
   const siguienteAnimal = () => {
-    if (queue.length === 0) return;
+    const q = queueRef.current;
+    if (q.length === 0) return;
     stopAudio();
-    const [pick, ...rest] = queue;
+    const [pick, ...rest] = q;
+    queueRef.current = rest;
     setQueue(rest);
     setCurrent(pick);
     setCalled((c) => [...c, pick]);
@@ -238,6 +283,7 @@ function Index() {
     if (pick.audio) {
       const a = new Audio(pick.audio);
       audioRef.current = a;
+      phaseRef.current = "playing";
       setSongPlaying(true);
       const reveal = pick.revealTime ?? 0;
       let done = false;
@@ -251,8 +297,21 @@ function Index() {
         }
       };
       a.onended = () => {
-        setIsPlaying(false);
         setSongPlaying(false);
+        audioRef.current = null;
+        // Avance automático
+        if (modeRef.current === "auto" && queueRef.current.length > 0) {
+          phaseRef.current = "waiting";
+          setIsPlaying(true);
+          clearAutoTimer();
+          autoTimerRef.current = setTimeout(() => {
+            autoTimerRef.current = null;
+            siguienteAnimal();
+          }, autoDelayRef.current * 1000);
+        } else {
+          phaseRef.current = "idle";
+          setIsPlaying(false);
+        }
       };
       a.play().then(() => setIsPlaying(true)).catch(() => setSongPlaying(false));
     } else {
@@ -267,6 +326,7 @@ function Index() {
     stopAudio();
     setCelebrating(null);
     setQueue([]);
+    queueRef.current = [];
     setCalled([]);
     setRevealedList([]);
     setCurrent(null);
