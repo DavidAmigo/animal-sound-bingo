@@ -17,6 +17,17 @@ import {
 import "./styles.css";
 import { routeTree } from "./routeTree.gen";
 
+// Pantalla completa inmersiva en Android (oculta barras de estado/navegación).
+// Si no se ejecuta en Capacitor (web), el import falla silenciosamente.
+(async () => {
+  try {
+    const { StatusBar } = await import("@capacitor/status-bar");
+    await StatusBar.hide();
+  } catch {
+    /* no estamos en Capacitor */
+  }
+})();
+
 const queryClient = new QueryClient();
 
 const router = createRouter({

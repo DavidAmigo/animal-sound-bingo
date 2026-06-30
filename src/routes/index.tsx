@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { STOP_ALL_EVENT } from "@/lib/platform/app-control";
 
 // Animal images
 import abejaImg from "@/assets/animales/abeja.jpg";
@@ -333,12 +334,32 @@ function Index() {
 
   useEffect(() => stopAudio, []);
 
+  // Señal global "app:stop-all" (cerrar app desde menú/licencia): detiene
+  // todo el audio y los temporizadores del modo automático sin tocar
+  // el resto de la lógica del bingo.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onStop = () => {
+      stopAudio();
+      setCelebrating(null);
+      setConfirmAction(null);
+    };
+    window.addEventListener(STOP_ALL_EVENT, onStop);
+    return () => window.removeEventListener(STOP_ALL_EVENT, onStop);
+  }, []);
+
   return (
     <div
-      className="h-screen w-screen overflow-hidden bg-cover bg-center bg-no-repeat flex flex-col"
+      className="w-screen overflow-hidden bg-cover bg-center bg-no-repeat flex flex-col"
       style={{
         backgroundImage: `url(${fondoBingo})`,
         backgroundColor: "#7ec8ee",
+        height: "100dvh",
+        maxHeight: "100dvh",
+        paddingTop: "env(safe-area-inset-top)",
+        paddingBottom: "env(safe-area-inset-bottom)",
+        paddingLeft: "env(safe-area-inset-left)",
+        paddingRight: "env(safe-area-inset-right)",
       }}
     >
       {/* CABECERA: título + botones (~15-20%) */}
@@ -606,7 +627,7 @@ function Index() {
                   textShadow: "2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff",
                 }}
               >
-                {confirmAction === "iniciar" ? "¡A jugar!" : "¿Reiniciar partida?"}
+                {confirmAction === "iniciar" && !started ? "¡A jugar!" : "¿Empezar de nuevo?"}
               </h2>
               <p
                 className="font-extrabold leading-tight mb-4"
@@ -616,9 +637,9 @@ function Index() {
                   color: "#4a3b2a",
                 }}
               >
-                {confirmAction === "iniciar"
+                {confirmAction === "iniciar" && !started
                   ? "Elige el modo de juego para empezar:"
-                  : "Se borrará todo el progreso. Elige el modo para la nueva partida:"}
+                  : "Se borrará todo el progreso actual y comenzarás una nueva partida. Elige el modo:"}
               </p>
 
               {/* Selector de modo */}

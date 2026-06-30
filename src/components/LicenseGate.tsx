@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useLicense } from "@/lib/license/useLicense";
+import { closeApp } from "@/lib/platform/app-control";
 
 /**
  * Pantalla de activación.
@@ -8,18 +9,21 @@ import { useLicense } from "@/lib/license/useLicense";
  * Sólo se encarga de la UI: toda la lógica (validación, persistencia,
  * heartbeat) vive en `src/lib/license/*`.
  *
- * Nota Android/Capacitor: el input se mantiene como un <input> HTML nativo
- * sin overlays, sin transformaciones CSS y sin handlers que hagan
- * preventDefault sobre touch/pointer/keydown/input. Esto evita el bug del
- * WebView de Android en el que el teclado aparece pero no se introduce
- * texto en el campo.
+ * Notas sobre Android/Capacitor WebView:
+ * - El input es uncontrolled (ref + defaultValue) para evitar el bug
+ *   del WebView de Android en el que `value` controlado + setState en
+ *   cada keystroke hace que el teclado IME no escriba en el campo.
+ * - No usamos `disabled` mientras valida: solo desactivamos el botón
+ *   "Activar". El campo y el botón "Usar demo" siempre responden.
+ * - Ningún handler hace preventDefault sobre keydown/input/touch/pointer/paste.
  */
 export function LicenseGate({ children }: { children: ReactNode }) {
   const { isActive, validate } = useLicense();
-  const [key, setKey] = useState("");
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [online, setOnline] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [hasText, setHasText] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -37,6 +41,10 @@ export function LicenseGate({ children }: { children: ReactNode }) {
 
   const doValidate = async (rawKey: string) => {
     setError(null);
+    if (!rawKey || !rawKey.trim()) {
+      setError("Introduce una clave de activación.");
+      return;
+    }
     if (!online) {
       setError(
         "Se necesita Internet para validar la licencia al iniciar la aplicación.",
@@ -55,6 +63,8 @@ export function LicenseGate({ children }: { children: ReactNode }) {
               : "Clave no válida. Inténtalo de nuevo.",
         );
       }
+    } catch {
+      setError("Error inesperado al validar. Inténtalo de nuevo.");
     } finally {
       setLoading(false);
     }
@@ -62,15 +72,20 @@ export function LicenseGate({ children }: { children: ReactNode }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    void doValidate(key);
+    void doValidate(inputRef.current?.value ?? "");
   };
 
   const handleDemo = () => {
-    setKey("DEMO-2026");
+    // Demo siempre disponible: rellena el campo y valida, incluso si
+    // el estado de carga/error está en otro estado.
+    setError(null);
+    setLoading(false);
+    if (inputRef.current) inputRef.current.value = "DEMO-2026";
+    setHasText(true);
     void doValidate("DEMO-2026");
   };
 
-  const canSubmit = key.trim().length > 0 && !loading;
+  const canSubmit = hasText && !loading;
 
   return (
     <div
@@ -82,8 +97,9 @@ export function LicenseGate({ children }: { children: ReactNode }) {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: 20,
-        padding: 24,
+        gap: 18,
+        padding:
+          "max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))",
         textAlign: "center",
         background: "linear-gradient(180deg, #1e293b 0%, #0f172a 100%)",
         color: "#fff",
@@ -91,10 +107,10 @@ export function LicenseGate({ children }: { children: ReactNode }) {
         overflowY: "auto",
       }}
     >
-      <div style={{ fontSize: 56 }}>🎵</div>
+      <div style={{ fontSize: 48 }}>🎵</div>
       <h1
         style={{
-          fontSize: 26,
+          fontSize: 24,
           fontWeight: 900,
           textTransform: "uppercase",
           letterSpacing: 1,
@@ -103,7 +119,7 @@ export function LicenseGate({ children }: { children: ReactNode }) {
       >
         Bingo Musical de Animales
       </h1>
-      <p style={{ maxWidth: 420, fontSize: 15, opacity: 0.8, margin: 0 }}>
+      <p style={{ maxWidth: 420, fontSize: 14, opacity: 0.8, margin: 0 }}>
         Introduce tu clave de activación para empezar.
       </p>
 
@@ -134,6 +150,7 @@ export function LicenseGate({ children }: { children: ReactNode }) {
         }}
       >
         <input
+          ref={inputRef}
           id="license-key"
           name="license-key"
           type="text"
@@ -142,22 +159,20 @@ export function LicenseGate({ children }: { children: ReactNode }) {
           autoCorrect="off"
           autoCapitalize="characters"
           spellCheck={false}
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
+          defaultValue=""
+          onInput={(e) => setHasText(e.currentTarget.value.trim().length > 0)}
           placeholder="Clave de activación"
-          disabled={loading}
           style={{
             width: "100%",
             borderRadius: 12,
-            border: "2px solid rgba(255,255,255,0.3)",
-            background: "rgba(255,255,255,0.1)",
-            color: "#fff",
+            border: "2px solid rgba(255,255,255,0.5)",
+            background: "#ffffff",
+            color: "#0f172a",
             padding: "14px 16px",
             fontSize: 18,
             fontWeight: 700,
             textAlign: "center",
             letterSpacing: 2,
-            textTransform: "uppercase",
             outline: "none",
             WebkitUserSelect: "text",
             userSelect: "text",
@@ -185,7 +200,6 @@ export function LicenseGate({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={handleDemo}
-          disabled={loading}
           style={{
             borderRadius: 10,
             background: "transparent",
@@ -213,7 +227,26 @@ export function LicenseGate({ children }: { children: ReactNode }) {
         )}
       </form>
 
-      <p style={{ marginTop: 8, fontSize: 11, opacity: 0.6 }}>
+      <button
+        type="button"
+        onClick={() => void closeApp()}
+        style={{
+          marginTop: 4,
+          borderRadius: 10,
+          background: "rgba(239,68,68,0.85)",
+          color: "#fff",
+          padding: "10px 18px",
+          fontSize: 14,
+          fontWeight: 800,
+          textTransform: "uppercase",
+          border: "none",
+          cursor: "pointer",
+        }}
+      >
+        Cerrar app
+      </button>
+
+      <p style={{ marginTop: 4, fontSize: 11, opacity: 0.6 }}>
         La validación se mantiene mientras la app esté abierta. Al cerrarla, se
         pedirá de nuevo al abrir.
       </p>
