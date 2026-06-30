@@ -2,8 +2,7 @@
 
 La APK contiene todos los audios, imágenes y datos. Internet solo es
 necesario al iniciar para validar la licencia. Una vez validada, se
-puede jugar offline durante esa sesión. Al cerrar y reabrir la app,
-se vuelve a pedir validación.
+puede jugar offline durante esa sesión.
 
 ## Datos de la app
 
@@ -12,11 +11,26 @@ se vuelve a pedir validación.
 - **Orientación:** horizontal (sensorLandscape)
 - **Pantalla completa:** sí
 
-## Generar el APK (en tu máquina local con Android Studio)
+## Dos builds distintas
+
+| Comando | Salida | Para qué |
+| --- | --- | --- |
+| `npm run build` | `dist/client` + `dist/server` (TanStack Start + nitro) | Web online con SSR (deploy Lovable) |
+| `npm run build:android` | `dist/` con `index.html` (SPA estática) | APK Capacitor |
+
+La web y la APK no se pisan: usan dos configs Vite distintas
+(`vite.config.ts` para SSR y `vite.capacitor.config.ts` para SPA).
+
+> Importante: ejecuta `npm run build:android` antes de cada
+> `npx cap sync android`. No uses `npm run build` para la APK —
+> ese genera un bundle SSR sin `index.html` y Capacitor falla con
+> *"The web assets directory must contain an index.html file."*
+
+## Generar el APK
 
 ```bash
 npm install
-npm run build                 # genera la carpeta dist/ con la app
+npm run build:android         # genera dist/ con index.html y assets
 npx cap add android           # solo la primera vez
 npx cap sync android          # copia dist/ y plugins al proyecto Android
 npx cap open android          # abre Android Studio
@@ -24,14 +38,15 @@ npx cap open android          # abre Android Studio
 
 En Android Studio: `Build > Build Bundle(s) / APK(s) > Build APK(s)`.
 
-Tras cualquier cambio de código: `npm run build && npx cap sync android`.
+Tras cualquier cambio de código:
 
-> Si tu `npm run build` emite el cliente en `dist/client` en vez de
-> `dist`, ajusta `webDir` en `capacitor.config.ts`.
+```bash
+npm run build:android && npx cap sync android
+```
 
 ## Orientación horizontal y pantalla completa
 
-Después del primer `npx cap add android`, edita
+Tras el primer `npx cap add android`, edita
 `android/app/src/main/AndroidManifest.xml` y en la `<activity>` principal:
 
 ```xml
@@ -47,23 +62,12 @@ WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 
 ## Licencia
 
-Pantalla de activación en `src/components/LicenseGate.tsx`:
-
-- Pide una clave al abrir la app.
-- Valida online contra `VITE_LICENSE_ENDPOINT` (si está configurado).
-- Sin endpoint configurado: acepta cualquier clave de 4+ caracteres
-  o la clave de demostración `DEMO-2026`.
-- Si la validación es correcta, guarda el estado en `sessionStorage`
-  y permite jugar offline el resto de la sesión.
-- Sin Internet al validar: muestra
-  *"Se necesita Internet para validar la licencia al iniciar la
-  aplicación."*
-
-Para conectar al endpoint real más adelante, define
-`VITE_LICENSE_ENDPOINT` antes del build. El endpoint debe aceptar
-`POST { key }` y responder `{ valid: true | false }`.
+Sistema modular en `src/lib/license/`. Por defecto usa
+`DemoLicenseProvider` (clave de demo: `DEMO-2026`). Para producción,
+sustituye `defaultProvider` en `src/lib/license/provider.ts` por
+`RemoteLicenseProvider` apuntando a tu endpoint.
 
 ## Web
 
-La versión web sigue funcionando igual. Capacitor solo se usa al
-construir el APK.
+`npm run build` y la deploy web siguen funcionando como antes (SSR
+con TanStack Start). La preparación Android es independiente.
