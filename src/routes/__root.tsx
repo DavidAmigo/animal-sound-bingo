@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { OrientationGate } from "../components/OrientationGate";
-import { OfflineBanner } from "../components/OfflineBanner";
+import { LicenseGate } from "../components/LicenseGate";
 
 function NotFoundComponent() {
   return (
