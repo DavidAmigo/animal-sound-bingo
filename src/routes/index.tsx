@@ -627,8 +627,20 @@ function Index() {
                   textShadow: "2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff",
                 }}
               >
-                {confirmAction === "iniciar" ? "¡A jugar!" : "¿Reiniciar partida?"}
+                {confirmAction === "iniciar" && !started ? "¡A jugar!" : "¿Empezar de nuevo?"}
               </h2>
+              <p
+                className="font-extrabold leading-tight mb-4"
+                style={{
+                  fontFamily: '"Baloo 2", system-ui, sans-serif',
+                  fontSize: "clamp(0.9rem, 3vw, 1.2rem)",
+                  color: "#4a3b2a",
+                }}
+              >
+                {confirmAction === "iniciar" && !started
+                  ? "Elige el modo de juego para empezar:"
+                  : "Se borrará todo el progreso actual y comenzarás una nueva partida. Elige el modo:"}
+              </p>
               <p
                 className="font-extrabold leading-tight mb-4"
                 style={{
