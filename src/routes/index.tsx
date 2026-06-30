@@ -330,17 +330,6 @@ function Index() {
     }
   };
 
-  const reiniciar = () => {
-    stopAudio();
-    setCelebrating(null);
-    setQueue([]);
-    queueRef.current = [];
-    setCalled([]);
-    setRevealedList([]);
-    setCurrent(null);
-    setRevealed(false);
-    setStarted(false);
-  };
 
   useEffect(() => stopAudio, []);
 
