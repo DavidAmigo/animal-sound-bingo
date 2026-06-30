@@ -7,22 +7,24 @@ import type { CapacitorConfig } from "@capacitor/cli";
  * WebView carga el build local (carpeta `dist`). Internet solo se
  * usa al iniciar para validar la licencia.
  *
- * Para generar el contenido local antes de `npx cap sync android`:
- *   npm run build
- *
- * El build de TanStack Start genera `dist/` con los assets del cliente.
- * Si tu build emite los archivos del cliente en otra carpeta
- * (por ejemplo `dist/client`), ajusta `webDir` en consecuencia.
+ * Build:
+ *   npm run build:android
+ *   npx cap sync android
  */
 const config: CapacitorConfig = {
   appId: "com.amivida.bingomusical",
   appName: "Bingo Musical de Animales",
-  // Carpeta generada por `npm run build:android` (vite.capacitor.config.ts).
-  // Contiene index.html + todos los assets locales (audios, imágenes).
   webDir: "dist",
   android: {
     allowMixedContent: false,
     backgroundColor: "#000000",
+  },
+  plugins: {
+    StatusBar: {
+      overlaysWebView: true,
+      style: "DARK",
+      backgroundColor: "#00000000",
+    },
   },
 };
 
