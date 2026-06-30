@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { OrientationGate } from "../components/OrientationGate";
-import { OfflineBanner } from "../components/OfflineBanner";
+import { LicenseGate } from "../components/LicenseGate";
 
 function NotFoundComponent() {
   return (
@@ -127,10 +127,11 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      <OrientationGate />
-      <OfflineBanner />
+      <LicenseGate>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        <OrientationGate />
+      </LicenseGate>
     </QueryClientProvider>
   );
 }

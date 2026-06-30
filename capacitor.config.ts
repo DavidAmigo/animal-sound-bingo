@@ -1,25 +1,23 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 /**
- * Capacitor config — primera APK de prueba.
+ * Capacitor config — APK autónoma.
  *
- * Esta versión NO empaqueta la web dentro del APK: el WebView carga
- * directamente la versión publicada en Lovable, que ya tiene el bingo
- * funcionando. Por eso requiere conexión a Internet.
+ * La app se empaqueta con todos los audios, imágenes y datos. El
+ * WebView carga el build local (carpeta `dist`). Internet solo se
+ * usa al iniciar para validar la licencia.
  *
- * Cuando queramos una APK offline, sustituiremos `server.url` por un
- * build estático y apuntaremos `webDir` a esa carpeta.
+ * Para generar el contenido local antes de `npx cap sync android`:
+ *   npm run build
+ *
+ * El build de TanStack Start genera `dist/` con los assets del cliente.
+ * Si tu build emite los archivos del cliente en otra carpeta
+ * (por ejemplo `dist/client`), ajusta `webDir` en consecuencia.
  */
 const config: CapacitorConfig = {
   appId: "com.amivida.bingomusical",
   appName: "Bingo Musical de Animales",
-  // Carpeta mínima requerida por Capacitor aunque usemos server.url.
-  webDir: "capacitor-web",
-  server: {
-    url: "https://animal-sound-bingo.lovable.app",
-    cleartext: false,
-    androidScheme: "https",
-  },
+  webDir: "dist",
   android: {
     allowMixedContent: false,
     backgroundColor: "#000000",
