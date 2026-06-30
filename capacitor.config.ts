@@ -17,6 +17,8 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   appId: "com.amivida.bingomusical",
   appName: "Bingo Musical de Animales",
+  // Carpeta generada por `npm run build:android` (vite.capacitor.config.ts).
+  // Contiene index.html + todos los assets locales (audios, imágenes).
   webDir: "dist",
   android: {
     allowMixedContent: false,
