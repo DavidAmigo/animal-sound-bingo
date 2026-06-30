@@ -641,18 +641,6 @@ function Index() {
                   ? "Elige el modo de juego para empezar:"
                   : "Se borrará todo el progreso actual y comenzarás una nueva partida. Elige el modo:"}
               </p>
-              <p
-                className="font-extrabold leading-tight mb-4"
-                style={{
-                  fontFamily: '"Baloo 2", system-ui, sans-serif',
-                  fontSize: "clamp(0.9rem, 3vw, 1.2rem)",
-                  color: "#4a3b2a",
-                }}
-              >
-                {confirmAction === "iniciar"
-                  ? "Elige el modo de juego para empezar:"
-                  : "Se borrará todo el progreso. Elige el modo para la nueva partida:"}
-              </p>
 
               {/* Selector de modo */}
               <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
