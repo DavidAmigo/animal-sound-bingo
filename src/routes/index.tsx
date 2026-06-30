@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { STOP_ALL_EVENT } from "@/lib/platform/app-control";
 
 // Animal images
 import abejaImg from "@/assets/animales/abeja.jpg";
