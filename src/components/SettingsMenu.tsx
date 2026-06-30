@@ -8,12 +8,13 @@ import {
 } from "@/components/ui/popover";
 import { useLicense } from "@/lib/license/useLicense";
 import { APP_INFO } from "@/lib/license/version";
+import { closeApp } from "@/lib/platform/app-control";
 
 /**
  * Menú de configuración accesible desde cualquier pantalla.
  *
  * Sólo se muestra cuando hay licencia activa. Permite cambiar de
- * licencia y consultar la información de la app SIN acoplarse al juego.
+ * licencia, cerrar la app y consultar información SIN acoplarse al juego.
  */
 export function SettingsMenu() {
   const { isActive, session, changeLicense } = useLicense();
@@ -26,8 +27,19 @@ export function SettingsMenu() {
     await changeLicense();
   };
 
+  const handleClose = async () => {
+    setOpen(false);
+    await closeApp();
+  };
+
   return (
-    <div className="fixed right-3 top-3 z-[1000]">
+    <div
+      className="fixed right-3 top-3 z-[1000]"
+      style={{
+        top: "max(12px, env(safe-area-inset-top))",
+        right: "max(12px, env(safe-area-inset-right))",
+      }}
+    >
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <button
@@ -43,6 +55,12 @@ export function SettingsMenu() {
             className="w-full rounded-md px-3 py-2 text-left text-sm font-medium hover:bg-accent"
           >
             Cambiar licencia
+          </button>
+          <button
+            onClick={handleClose}
+            className="mt-1 w-full rounded-md bg-red-500 px-3 py-2 text-left text-sm font-bold text-white hover:bg-red-600"
+          >
+            Cerrar app
           </button>
           <div className="my-2 border-t" />
           <div className="px-3 py-2 text-xs text-muted-foreground">
