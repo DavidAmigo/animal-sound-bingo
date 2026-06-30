@@ -334,12 +334,32 @@ function Index() {
 
   useEffect(() => stopAudio, []);
 
+  // Señal global "app:stop-all" (cerrar app desde menú/licencia): detiene
+  // todo el audio y los temporizadores del modo automático sin tocar
+  // el resto de la lógica del bingo.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onStop = () => {
+      stopAudio();
+      setCelebrating(null);
+      setConfirmAction(null);
+    };
+    window.addEventListener(STOP_ALL_EVENT, onStop);
+    return () => window.removeEventListener(STOP_ALL_EVENT, onStop);
+  }, []);
+
   return (
     <div
-      className="h-screen w-screen overflow-hidden bg-cover bg-center bg-no-repeat flex flex-col"
+      className="w-screen overflow-hidden bg-cover bg-center bg-no-repeat flex flex-col"
       style={{
         backgroundImage: `url(${fondoBingo})`,
         backgroundColor: "#7ec8ee",
+        height: "100dvh",
+        maxHeight: "100dvh",
+        paddingTop: "env(safe-area-inset-top)",
+        paddingBottom: "env(safe-area-inset-bottom)",
+        paddingLeft: "env(safe-area-inset-left)",
+        paddingRight: "env(safe-area-inset-right)",
       }}
     >
       {/* CABECERA: título + botones (~15-20%) */}
