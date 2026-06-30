@@ -330,17 +330,6 @@ function Index() {
     }
   };
 
-  const reiniciar = () => {
-    stopAudio();
-    setCelebrating(null);
-    setQueue([]);
-    queueRef.current = [];
-    setCalled([]);
-    setRevealedList([]);
-    setCurrent(null);
-    setRevealed(false);
-    setStarted(false);
-  };
 
   useEffect(() => stopAudio, []);
 
@@ -416,72 +405,6 @@ function Index() {
           </FunButton>
         </div>
 
-        {/* Panel de Opciones (antes de iniciar la partida) */}
-        {!started && (
-          <div
-            className="mx-auto mt-1 flex flex-wrap items-center justify-center gap-2 rounded-full border-[3px] border-white px-3 py-1.5"
-            style={{
-              background: "linear-gradient(180deg, rgba(255,255,255,0.85) 0%, rgba(255,237,213,0.85) 100%)",
-              boxShadow: "0 4px 0 rgba(194,65,12,0.35), 0 6px 14px rgba(0,0,0,0.18)",
-              fontFamily: '"Baloo 2", system-ui, sans-serif',
-            }}
-          >
-            <span className="font-black uppercase text-purple-700 text-xs sm:text-sm tracking-wide">
-              ⚙️ Modo:
-            </span>
-            <div className="flex gap-1">
-              {(["manual", "auto"] as const).map((m) => (
-                <button
-                  key={m}
-                  onClick={() => setMode(m)}
-                  className="rounded-full px-3 py-1 text-xs sm:text-sm font-extrabold uppercase transition-transform hover:-translate-y-0.5"
-                  style={{
-                    background: mode === m
-                      ? "linear-gradient(180deg, #9be36b 0%, #3fa531 100%)"
-                      : "linear-gradient(180deg, #e5e7eb 0%, #cbd5e1 100%)",
-                    color: mode === m ? "#fff" : "#475569",
-                    border: "3px solid #ffffff",
-                    boxShadow: mode === m
-                      ? "0 0 0 2px #166534, 0 3px 0 rgba(0,0,0,0.18)"
-                      : "0 0 0 2px #94a3b8, 0 3px 0 rgba(0,0,0,0.15)",
-                    textShadow: mode === m ? "1px 1px 0 rgba(0,0,0,0.3)" : "none",
-                  }}
-                >
-                  {m === "manual" ? "Manual" : "Automático"}
-                </button>
-              ))}
-            </div>
-            {mode === "auto" && (
-              <>
-                <span className="font-black uppercase text-purple-700 text-xs sm:text-sm tracking-wide ml-1">
-                  ⏱ Espera:
-                </span>
-                <div className="flex gap-1">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => setAutoDelay(s)}
-                      className="rounded-full w-8 h-8 text-xs font-extrabold transition-transform hover:-translate-y-0.5"
-                      style={{
-                        background: autoDelay === s
-                          ? "linear-gradient(180deg, #7fd0ff 0%, #2b8ee0 100%)"
-                          : "linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%)",
-                        color: autoDelay === s ? "#fff" : "#475569",
-                        border: "2px solid #ffffff",
-                        boxShadow: autoDelay === s
-                          ? "0 0 0 2px #1d4ed8, 0 3px 0 rgba(0,0,0,0.18)"
-                          : "0 0 0 2px #94a3b8, 0 2px 0 rgba(0,0,0,0.15)",
-                        textShadow: autoDelay === s ? "1px 1px 0 rgba(0,0,0,0.3)" : "none",
-                      }}
-                    >
-                      {s}s
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        )}
       </header>
 
 
@@ -683,10 +606,10 @@ function Index() {
                   textShadow: "2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff",
                 }}
               >
-                ¿Estás seguro?
+                {confirmAction === "iniciar" ? "¡A jugar!" : "¿Reiniciar partida?"}
               </h2>
               <p
-                className="font-extrabold leading-tight mb-5"
+                className="font-extrabold leading-tight mb-4"
                 style={{
                   fontFamily: '"Baloo 2", system-ui, sans-serif',
                   fontSize: "clamp(0.9rem, 3vw, 1.2rem)",
@@ -694,9 +617,65 @@ function Index() {
                 }}
               >
                 {confirmAction === "iniciar"
-                  ? "¡Vas a empezar una nueva partida de bingo!"
-                  : "¡Vas a reiniciar la partida y se borrará todo el progreso!"}
+                  ? "Elige el modo de juego para empezar:"
+                  : "Se borrará todo el progreso. Elige el modo para la nueva partida:"}
               </p>
+
+              {/* Selector de modo */}
+              <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
+                <span className="font-black uppercase text-purple-700 text-xs sm:text-sm tracking-wide">
+                  ⚙️ Modo:
+                </span>
+                {(["manual", "auto"] as const).map((m) => (
+                  <button
+                    key={m}
+                    onClick={() => setMode(m)}
+                    className="rounded-full px-3 py-1 text-xs sm:text-sm font-extrabold uppercase transition-transform hover:-translate-y-0.5"
+                    style={{
+                      background: mode === m
+                        ? "linear-gradient(180deg, #9be36b 0%, #3fa531 100%)"
+                        : "linear-gradient(180deg, #e5e7eb 0%, #cbd5e1 100%)",
+                      color: mode === m ? "#fff" : "#475569",
+                      border: "3px solid #ffffff",
+                      boxShadow: mode === m
+                        ? "0 0 0 2px #166534, 0 3px 0 rgba(0,0,0,0.18)"
+                        : "0 0 0 2px #94a3b8, 0 3px 0 rgba(0,0,0,0.15)",
+                      textShadow: mode === m ? "1px 1px 0 rgba(0,0,0,0.3)" : "none",
+                    }}
+                  >
+                    {m === "manual" ? "Manual" : "Automático"}
+                  </button>
+                ))}
+              </div>
+
+              {mode === "auto" && (
+                <div className="mb-4 flex flex-wrap items-center justify-center gap-2">
+                  <span className="font-black uppercase text-purple-700 text-xs sm:text-sm tracking-wide">
+                    ⏱ Espera:
+                  </span>
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setAutoDelay(s)}
+                      className="rounded-full w-8 h-8 text-xs font-extrabold transition-transform hover:-translate-y-0.5"
+                      style={{
+                        background: autoDelay === s
+                          ? "linear-gradient(180deg, #7fd0ff 0%, #2b8ee0 100%)"
+                          : "linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%)",
+                        color: autoDelay === s ? "#fff" : "#475569",
+                        border: "2px solid #ffffff",
+                        boxShadow: autoDelay === s
+                          ? "0 0 0 2px #1d4ed8, 0 3px 0 rgba(0,0,0,0.18)"
+                          : "0 0 0 2px #94a3b8, 0 2px 0 rgba(0,0,0,0.15)",
+                        textShadow: autoDelay === s ? "1px 1px 0 rgba(0,0,0,0.3)" : "none",
+                      }}
+                    >
+                      {s}s
+                    </button>
+                  ))}
+                </div>
+              )}
+
               <div className="flex justify-center gap-3">
                 <button
                   onClick={() => setConfirmAction(null)}
@@ -710,12 +689,12 @@ function Index() {
                     textShadow: "1px 1px 0 rgba(0,0,0,0.3)",
                   }}
                 >
-                  ¡No!
+                  Cancelar
                 </button>
                 <button
                   onClick={() => {
-                    if (confirmAction === "iniciar") iniciarBingo();
-                    else if (confirmAction === "reiniciar") reiniciar();
+                    // Tanto Iniciar como Reiniciar arrancan una partida nueva con el modo elegido.
+                    iniciarBingo();
                     setConfirmAction(null);
                   }}
                   className="rounded-full px-5 py-2 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
@@ -728,7 +707,7 @@ function Index() {
                     textShadow: "1px 1px 0 rgba(0,0,0,0.3)",
                   }}
                 >
-                  ¡Sí!
+                  ¡Comenzar!
                 </button>
               </div>
             </div>
