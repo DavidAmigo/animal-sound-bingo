@@ -9,7 +9,7 @@ puede jugar offline durante esa sesión.
 - **Nombre:** Bingo Musical de Animales
 - **App ID:** `com.amivida.bingomusical`
 - **Orientación:** horizontal (sensorLandscape)
-- **Pantalla completa:** sí
+- **Pantalla completa inmersiva:** sí (oculta barras de estado y navegación)
 
 ## Dos builds distintas
 
@@ -18,47 +18,82 @@ puede jugar offline durante esa sesión.
 | `npm run build` | `dist/client` + `dist/server` (TanStack Start + nitro) | Web online con SSR (deploy Lovable) |
 | `npm run build:android` | `dist/` con `index.html` (SPA estática) | APK Capacitor |
 
-La web y la APK no se pisan: usan dos configs Vite distintas
-(`vite.config.ts` para SSR y `vite.capacitor.config.ts` para SPA).
-
-> Importante: ejecuta `npm run build:android` antes de cada
-> `npx cap sync android`. No uses `npm run build` para la APK —
-> ese genera un bundle SSR sin `index.html` y Capacitor falla con
-> *"The web assets directory must contain an index.html file."*
+> Importante: usa `npm run build:android` antes de cada
+> `npx cap sync android`. `npm run build` genera SSR sin `index.html`.
 
 ## Generar el APK
 
 ```bash
 npm install
-npm run build:android         # genera dist/ con index.html y assets
+npm run build:android
 npx cap add android           # solo la primera vez
-npx cap sync android          # copia dist/ y plugins al proyecto Android
-npx cap open android          # abre Android Studio
+npx cap sync android
+npx cap open android
 ```
 
 En Android Studio: `Build > Build Bundle(s) / APK(s) > Build APK(s)`.
 
-Tras cualquier cambio de código:
+## Configuración Android (tras el primer `npx cap add android`)
 
-```bash
-npm run build:android && npx cap sync android
-```
+### 1. Orientación horizontal — `android/app/src/main/AndroidManifest.xml`
 
-## Orientación horizontal y pantalla completa
-
-Tras el primer `npx cap add android`, edita
-`android/app/src/main/AndroidManifest.xml` y en la `<activity>` principal:
+En la `<activity>` principal:
 
 ```xml
 android:screenOrientation="sensorLandscape"
 android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
 ```
 
-Para pantalla completa, en `MainActivity.java`:
+### 2. Pantalla completa inmersiva (modo juego) — `MainActivity.java`
+
+Sustituye el cuerpo de `onCreate` por:
 
 ```java
-WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowManager;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+@Override
+public void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+    WindowInsetsControllerCompat ctl =
+        new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+    ctl.hide(WindowInsetsCompat.Type.systemBars());
+    ctl.setSystemBarsBehavior(
+        WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+}
+
+@Override
+public void onWindowFocusChanged(boolean hasFocus) {
+    super.onWindowFocusChanged(hasFocus);
+    if (hasFocus) {
+        WindowInsetsControllerCompat ctl =
+            new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
+        ctl.hide(WindowInsetsCompat.Type.systemBars());
+    }
+}
 ```
+
+Esto activa el modo *immersive sticky* (estilo juego): las barras
+sólo aparecen si el usuario desliza desde el borde y se vuelven a
+ocultar al perder el foco.
+
+### 3. Tras cualquier cambio de código
+
+```bash
+npm run build:android && npx cap sync android
+```
+
+## Cerrar la app
+
+Hay un botón **"Cerrar app"** en el menú de configuración (arriba a la
+derecha) y en la pantalla de licencia. Detiene audio + temporizadores y
+llama a `App.exitApp()` (plugin `@capacitor/app`).
 
 ## Licencia
 
