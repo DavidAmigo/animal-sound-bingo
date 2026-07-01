@@ -588,28 +588,27 @@ function Index() {
 
 
 
-      {/* Diálogo de confirmación infantil tipo bocadillo */}
+      {/* Modal de configuración de partida */}
       {confirmAction !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
-            className="absolute inset-0 bg-black/40"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setConfirmAction(null)}
           />
           <div
-            className="relative z-10 mx-4 max-w-sm w-full text-center"
-            style={{
-              filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.3))",
-            }}
+            className="relative z-10 w-full max-w-md text-center"
+            style={{ filter: "drop-shadow(0 10px 20px rgba(0,0,0,0.35))" }}
           >
             <div
               className="rounded-[2rem] border-[6px] border-white p-6"
               style={{
                 background: "linear-gradient(180deg, #fff8d6 0%, #ffe9a8 100%)",
                 boxShadow: "0 8px 0 rgba(194,65,12,0.4), inset 0 -4px 0 rgba(255,255,255,0.6)",
+                fontFamily: '"Baloo 2", system-ui, sans-serif',
               }}
             >
               <h2
-                className="font-black uppercase leading-none mb-3"
+                className="font-black uppercase leading-none mb-2"
                 style={{
                   fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
                   fontSize: "clamp(1.4rem, 5vw, 2.2rem)",
@@ -617,80 +616,131 @@ function Index() {
                   textShadow: "2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff",
                 }}
               >
-                ¿Estás seguro?
+                {confirmAction === "iniciar" ? "¡Nueva partida!" : "¡Reiniciar partida!"}
               </h2>
-              <p
-                className="font-extrabold leading-tight mb-5"
-                style={{
-                  fontFamily: '"Baloo 2", system-ui, sans-serif',
-                  fontSize: "clamp(0.9rem, 3vw, 1.2rem)",
-                  color: "#4a3b2a",
-                }}
-              >
-                {confirmAction === "iniciar"
-                  ? "¡Vas a empezar una nueva partida de bingo!"
-                  : "¡Vas a reiniciar la partida y se borrará todo el progreso!"}
-              </p>
-              <div className="flex justify-center gap-3">
+
+              {confirmAction === "reiniciar" && (
+                <p
+                  className="font-extrabold leading-tight mb-3 rounded-2xl px-3 py-2"
+                  style={{
+                    fontSize: "clamp(0.85rem, 2.6vw, 1rem)",
+                    color: "#9d174d",
+                    background: "rgba(255,255,255,0.7)",
+                    border: "2px dashed #ec4899",
+                  }}
+                >
+                  ⚠️ Se borrará todo el progreso actual y comenzarás una nueva partida.
+                </p>
+              )}
+
+              {/* Selector de modo */}
+              <div className="mb-4">
+                <p
+                  className="font-black uppercase text-purple-700 mb-2"
+                  style={{ fontSize: "clamp(0.85rem, 2.5vw, 1rem)" }}
+                >
+                  ⚙️ Modo de juego
+                </p>
+                <div className="flex justify-center gap-2">
+                  {(["manual", "auto"] as const).map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => setMode(m)}
+                      className="rounded-full px-4 py-2 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                      style={{
+                        fontSize: "clamp(0.8rem, 2.4vw, 1rem)",
+                        background: mode === m
+                          ? "linear-gradient(180deg, #9be36b 0%, #3fa531 100%)"
+                          : "linear-gradient(180deg, #d4d4d4 0%, #a3a3a3 100%)",
+                        border: "3px solid #ffffff",
+                        boxShadow: mode === m
+                          ? "0 0 0 2px #166534, 0 4px 0 rgba(0,0,0,0.2)"
+                          : "0 0 0 2px #737373, 0 4px 0 rgba(0,0,0,0.15)",
+                        textShadow: "1px 1px 0 rgba(0,0,0,0.3)",
+                      }}
+                    >
+                      {m === "manual" ? "✋ Manual" : "🤖 Automático"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Selector de tiempo (solo modo auto) */}
+              {mode === "auto" && (
+                <div className="mb-4">
+                  <p
+                    className="font-black uppercase text-purple-700 mb-2"
+                    style={{ fontSize: "clamp(0.85rem, 2.5vw, 1rem)" }}
+                  >
+                    ⏱ Espera entre animales
+                  </p>
+                  <div className="flex justify-center gap-1.5 flex-wrap">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => setAutoDelay(s)}
+                        className="rounded-full font-extrabold transition-transform hover:-translate-y-0.5"
+                        style={{
+                          width: "clamp(36px, 8vw, 44px)",
+                          height: "clamp(36px, 8vw, 44px)",
+                          fontSize: "clamp(0.8rem, 2.2vw, 0.95rem)",
+                          color: autoDelay === s ? "#fff" : "#475569",
+                          background: autoDelay === s
+                            ? "linear-gradient(180deg, #7fd0ff 0%, #2b8ee0 100%)"
+                            : "linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%)",
+                          border: "3px solid #ffffff",
+                          boxShadow: autoDelay === s
+                            ? "0 0 0 2px #1d4ed8, 0 3px 0 rgba(0,0,0,0.18)"
+                            : "0 0 0 2px #94a3b8, 0 3px 0 rgba(0,0,0,0.15)",
+                          textShadow: autoDelay === s ? "1px 1px 0 rgba(0,0,0,0.3)" : "none",
+                        }}
+                      >
+                        {s}s
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Botones acción */}
+              <div className="flex justify-center gap-3 mt-5">
                 <button
                   onClick={() => setConfirmAction(null)}
-                  className="rounded-full px-5 py-2 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                  className="rounded-full px-5 py-2.5 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
                   style={{
-                    fontFamily: '"Baloo 2", system-ui, sans-serif',
-                    fontSize: "clamp(0.85rem, 2.5vw, 1.1rem)",
+                    fontSize: "clamp(0.85rem, 2.5vw, 1rem)",
                     background: "linear-gradient(180deg, #a0a0a0 0%, #737373 100%)",
                     border: "4px solid #ffffff",
                     boxShadow: "0 0 0 3px #525252, 0 5px 0 rgba(0,0,0,0.2)",
                     textShadow: "1px 1px 0 rgba(0,0,0,0.3)",
                   }}
                 >
-                  ¡No!
+                  Cancelar
                 </button>
                 <button
                   onClick={() => {
-                    if (confirmAction === "iniciar") iniciarBingo();
-                    else if (confirmAction === "reiniciar") reiniciar();
+                    const action = confirmAction;
                     setConfirmAction(null);
+                    if (action === "reiniciar") reiniciar();
+                    iniciarBingo();
                   }}
-                  className="rounded-full px-5 py-2 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                  className="rounded-full px-5 py-2.5 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
                   style={{
-                    fontFamily: '"Baloo 2", system-ui, sans-serif',
-                    fontSize: "clamp(0.85rem, 2.5vw, 1.1rem)",
-                    background: "linear-gradient(180deg, #9be36b 0%, #3fa531 100%)",
+                    fontSize: "clamp(0.85rem, 2.5vw, 1rem)",
+                    background: "linear-gradient(180deg, #ffb547 0%, #ff7a00 100%)",
                     border: "4px solid #ffffff",
-                    boxShadow: "0 0 0 3px #166534, 0 5px 0 rgba(0,0,0,0.2)",
+                    boxShadow: "0 0 0 3px #c2410c, 0 5px 0 rgba(0,0,0,0.2)",
                     textShadow: "1px 1px 0 rgba(0,0,0,0.3)",
                   }}
                 >
-                  ¡Sí!
+                  ▶ Comenzar partida
                 </button>
               </div>
             </div>
-            {/* Colita del bocadillo */}
-            <div
-              className="mx-auto -mt-1"
-              style={{
-                width: 0,
-                height: 0,
-                borderLeft: "16px solid transparent",
-                borderRight: "16px solid transparent",
-                borderTop: "20px solid #ffe9a8",
-                filter: "drop-shadow(0 4px 0 rgba(194,65,12,0.4))",
-              }}
-            />
-            <div
-              className="mx-auto -mt-[22px]"
-              style={{
-                width: 0,
-                height: 0,
-                borderLeft: "16px solid transparent",
-                borderRight: "16px solid transparent",
-                borderTop: "20px solid #fff8d6",
-              }}
-            />
           </div>
         </div>
       )}
+
     </div>
   );
 }
