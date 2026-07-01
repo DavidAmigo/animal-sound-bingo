@@ -12,9 +12,6 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { OrientationGate } from "../components/OrientationGate";
-import { LicenseGate } from "../components/LicenseGate";
-import { SettingsMenu } from "../components/SettingsMenu";
-import { LicenseProvider } from "../lib/license/useLicense";
 
 function NotFoundComponent() {
   return (
@@ -129,14 +126,9 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LicenseProvider>
-        <LicenseGate>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-          <OrientationGate />
-          <SettingsMenu />
-        </LicenseGate>
-      </LicenseProvider>
+      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <Outlet />
+      <OrientationGate />
     </QueryClientProvider>
   );
 }
