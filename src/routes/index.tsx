@@ -447,26 +447,28 @@ function Index() {
                 boxShadow: "inset 0 0 0 2px rgba(234,88,12,0.25)",
               }}
             >
-              <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-2">
+              <div className="flex-1 min-h-0 w-full flex flex-col items-center">
                 {celebrating ? (
-                  <video
-                    src={celebracionVideo}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="min-h-0 max-h-full w-auto max-w-full rounded-3xl border-4 border-white object-contain shadow-xl"
-                  />
+                  <div className="flex-1 min-h-0 w-full flex flex-col items-center">
+                    <video
+                      src={celebracionVideo}
+                      autoPlay
+                      loop
+                      muted
+                      playsInline
+                      className="flex-1 min-h-0 w-auto max-w-full rounded-3xl border-4 border-white object-contain shadow-xl"
+                    />
+                  </div>
                 ) : current ? (
                   revealed ? (
-                    <>
+                    <div className="flex-1 min-h-0 w-full flex flex-col items-center">
                       <img
                         src={current.img}
                         alt={current.nombre}
-                        className="min-h-0 max-h-[75%] w-auto max-w-full rounded-3xl border-4 border-white object-contain shadow-xl animate-scale-in"
+                        className="flex-1 min-h-0 w-auto max-w-full rounded-3xl border-4 border-white object-contain shadow-xl animate-scale-in"
                       />
                       <p
-                        className="font-black uppercase tracking-wide leading-none"
+                        className="flex-none mt-2 mb-1 font-black uppercase tracking-wide leading-none"
                         style={{
                           fontFamily: '"Baloo 2", system-ui, sans-serif',
                           fontSize: "clamp(1.5rem, 4vw, 2.5rem)",
@@ -477,16 +479,16 @@ function Index() {
                       >
                         {current.nombre}
                       </p>
-                    </>
+                    </div>
                   ) : (
-                    <>
+                    <div className="flex-1 min-h-0 w-full flex flex-col items-center">
                       <img
                         src={interrogacionImg}
                         alt="¿Qué animal será?"
-                        className="min-h-0 max-h-[75%] w-auto max-w-full object-contain drop-shadow-xl animate-pulse"
+                        className="flex-1 min-h-0 w-auto max-w-full object-contain drop-shadow-xl animate-pulse"
                       />
                       <p
-                        className="text-center font-extrabold leading-tight"
+                        className="flex-none text-center font-extrabold leading-tight mt-2 mb-1"
                         style={{
                           fontFamily: '"Baloo 2", system-ui, sans-serif',
                           color: "#6d28d9",
@@ -499,7 +501,7 @@ function Index() {
                           ¿QUÉ ANIMAL SERÁ?
                         </span>
                       </p>
-                    </>
+                    </div>
                   )
                 ) : (
                   <div className="flex-1 min-h-0 w-full flex flex-col items-center">
