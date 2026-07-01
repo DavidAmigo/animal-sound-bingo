@@ -517,8 +517,8 @@ function Index() {
                       }}
                     >
                       {started
-                        ? "Pulsa "Siguiente" para sacar el primero"
-                        : "Pulsa "Iniciar Bingo" para empezar"}
+                        ? 'Pulsa "Siguiente" para sacar el primero'
+                        : 'Pulsa "Iniciar Bingo" para empezar'}
                     </p>
                   </div>
                 )}
