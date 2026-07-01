@@ -488,16 +488,16 @@ function Index() {
                         className="flex-1 min-h-0 w-auto max-w-full object-contain drop-shadow-xl animate-pulse"
                       />
                       <p
-                        className="flex-none text-center font-extrabold leading-tight mt-2 mb-1"
+                        className="flex-none text-center font-extrabold leading-tight mt-1 mb-0.5"
                         style={{
                           fontFamily: '"Baloo 2", system-ui, sans-serif',
                           color: "#6d28d9",
-                          fontSize: "clamp(0.9rem, 2vw, 1.4rem)",
+                          fontSize: "clamp(0.75rem, 1.5vw, 1.1rem)",
                         }}
                       >
                         Escucha la canción...
                         <br />
-                        <span style={{ fontSize: "clamp(1.1rem, 2.6vw, 1.8rem)" }}>
+                        <span style={{ fontSize: "clamp(0.85rem, 2vw, 1.3rem)" }}>
                           ¿QUÉ ANIMAL SERÁ?
                         </span>
                       </p>
