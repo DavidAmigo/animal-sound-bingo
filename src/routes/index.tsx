@@ -502,14 +502,14 @@ function Index() {
                     </>
                   )
                 ) : (
-                  <>
+                  <div className="flex-1 min-h-0 w-full flex flex-col items-center">
                     <img
                       src={interrogacionImg}
                       alt="Bingo"
-                      className="min-h-0 max-h-[75%] w-auto max-w-full object-contain drop-shadow-xl"
+                      className="flex-1 min-h-0 w-auto max-w-full object-contain drop-shadow-xl"
                     />
                     <p
-                      className="text-center font-extrabold leading-tight"
+                      className="flex-none text-center font-extrabold leading-tight mt-2 mb-1"
                       style={{
                         fontFamily: '"Baloo 2", system-ui, sans-serif',
                         color: "#6d28d9",
@@ -517,10 +517,10 @@ function Index() {
                       }}
                     >
                       {started
-                        ? "Pulsa “Siguiente” para sacar el primero"
-                        : "Pulsa “Iniciar Bingo” para empezar"}
+                        ? "Pulsa "Siguiente" para sacar el primero"
+                        : "Pulsa "Iniciar Bingo" para empezar"}
                     </p>
-                  </>
+                  </div>
                 )}
               </div>
 
