@@ -54,7 +54,7 @@ import bingoCampeonAudio from "@/assets/audios/bingo_campeon.mp3";
 import bingoCampeonaAudio from "@/assets/audios/bingo_campeona.mp3";
 import celebracionVideo from "@/assets/videos/celebracion_bingo.mp4";
 
-import fondoBingo from "@/assets/fondo-bingo.png";
+import { GameStage } from "@/components/GameStage";
 import interrogacionImg from "@/assets/interrogacion.png";
 
 function shuffle<T>(arr: T[]): T[] {
@@ -136,7 +136,7 @@ function FunButton({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`group relative inline-flex items-center gap-2 rounded-full font-extrabold uppercase tracking-wide transition-transform hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed ${small ? "px-2 py-1 text-[10px] sm:text-xs" : "px-3 py-1.5 text-xs sm:text-sm"}`}
+      className={`group relative inline-flex items-center gap-2 rounded-full font-extrabold uppercase tracking-wide transition-transform hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed ${small ? "px-2 py-1 text-xs" : "px-3 py-1.5 text-sm"}`}
       style={{
         background: `linear-gradient(180deg, ${c.from} 0%, ${c.to} 100%)`,
         border: "4px solid #ffffff",
@@ -147,9 +147,9 @@ function FunButton({
       <span
         className="flex items-center justify-center rounded-full font-black"
         style={{
-          width: small ? "clamp(20px, 2.4vw, 28px)" : "clamp(28px, 3.2vw, 38px)",
-          height: small ? "clamp(20px, 2.4vw, 28px)" : "clamp(28px, 3.2vw, 38px)",
-          fontSize: small ? "clamp(10px, 1.4vw, 14px)" : "clamp(14px, 2vw, 18px)",
+          width: small ? 24 : 34,
+          height: small ? 24 : 34,
+          fontSize: small ? 12 : 16,
           background: c.iconBg,
           color: c.iconColor,
           border: `2px solid ${c.ring}`,
@@ -345,20 +345,15 @@ function Index() {
   useEffect(() => stopAudio, []);
 
   return (
-    <div
-      className="h-screen w-screen overflow-hidden bg-cover bg-center bg-no-repeat flex flex-col"
-      style={{
-        backgroundImage: `url(${fondoBingo})`,
-        backgroundColor: "#7ec8ee",
-      }}
-    >
+    <GameStage>
+    <div className="h-full w-full overflow-hidden flex flex-col">
       {/* CABECERA: título + botones (~15-20%) */}
       <header className="flex-none px-3 pt-2 pb-2 flex flex-col items-center gap-2">
         <h1
           className="inline-block whitespace-nowrap font-black uppercase leading-none"
           style={{
             fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
-            fontSize: "clamp(1.8rem, 6vw, 4rem)",
+            fontSize: 60,
             letterSpacing: "0.04em",
             WebkitTextStroke: "2.5px #ffffff",
             filter:
@@ -744,6 +739,7 @@ function Index() {
       )}
 
     </div>
+    </GameStage>
   );
 }
 
