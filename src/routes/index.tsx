@@ -418,7 +418,7 @@ function Index() {
       <main className="flex-1 min-h-0 w-full px-2 py-1 flex items-stretch justify-center">
         <div className="relative w-full max-w-3xl flex">
           {/* Botones laterales de celebración pegados al marco */}
-          <div className="absolute left-full top-1/2 -translate-y-1/2 ml-1 sm:ml-2 z-40 flex flex-col gap-2">
+          <div className="absolute left-full top-1/2 -translate-y-1/2 ml-2 z-40 flex flex-col gap-2">
             <FunButton color="blue" icon="🎉" onClick={() => playCelebracion("nino")} small>
               Bingo Niño
             </FunButton>
@@ -435,7 +435,7 @@ function Index() {
             }}
           >
             <div
-              className="relative rounded-[1.2rem] bg-gradient-to-b from-[#fff8d6] to-[#ffe9a8] p-2 sm:p-3 w-full flex flex-col"
+              className="relative rounded-[1.2rem] bg-gradient-to-b from-[#fff8d6] to-[#ffe9a8] p-3 w-full flex flex-col"
               style={{
                 outline: "2px dashed rgba(255,255,255,0.95)",
                 outlineOffset: "-6px",
@@ -466,7 +466,7 @@ function Index() {
                         className="flex-none mt-2 mb-1 font-black uppercase tracking-wide leading-none"
                         style={{
                           fontFamily: '"Baloo 2", system-ui, sans-serif',
-                          fontSize: "clamp(1.5rem, 4vw, 2.5rem)",
+                          fontSize: 36,
                           color: "#fff",
                           textShadow:
                             "2px 2px 0 #6d28d9, -2px -2px 0 #6d28d9, 2px -2px 0 #6d28d9, -2px 2px 0 #6d28d9",
@@ -487,12 +487,12 @@ function Index() {
                         style={{
                           fontFamily: '"Baloo 2", system-ui, sans-serif',
                           color: "#6d28d9",
-                          fontSize: "clamp(0.75rem, 1.5vw, 1.1rem)",
+                          fontSize: 16,
                         }}
                       >
                         Escucha la canción...
                         <br />
-                        <span style={{ fontSize: "clamp(0.85rem, 2vw, 1.3rem)" }}>
+                        <span style={{ fontSize: 19 }}>
                           ¿QUÉ ANIMAL SERÁ?
                         </span>
                       </p>
@@ -510,7 +510,7 @@ function Index() {
                       style={{
                         fontFamily: '"Baloo 2", system-ui, sans-serif',
                         color: "#6d28d9",
-                        fontSize: "clamp(0.9rem, 2vw, 1.4rem)",
+                        fontSize: 20,
                       }}
                     >
                       {started
@@ -524,7 +524,7 @@ function Index() {
               {/* Contador */}
               <div className="flex-none mt-1 flex justify-center">
                 <div
-                  className="flex items-center gap-1 rounded-full border-b-2 border-purple-700 bg-gradient-to-b from-purple-400 to-purple-600 px-2.5 py-0.5 text-white font-extrabold shadow text-[11px] sm:text-xs"
+                  className="flex items-center gap-1 rounded-full border-b-2 border-purple-700 bg-gradient-to-b from-purple-400 to-purple-600 px-2.5 py-0.5 text-white font-extrabold shadow text-xs"
                   style={{ textShadow: "1px 1px 0 rgba(0,0,0,0.3)" }}
                 >
                   <span className="text-yellow-300 text-xs">⭐</span>
@@ -539,12 +539,12 @@ function Index() {
       {/* HISTORIAL: zona inferior fija (~20%) con scroll interno */}
       <section
         className="flex-none w-full px-3 pb-2 pt-1"
-        style={{ height: "30vh", minHeight: "130px" }}
+        style={{ height: 216, minHeight: 150 }}
       >
         <div className="h-full mx-auto max-w-6xl rounded-2xl bg-white/30 backdrop-blur-sm border-2 border-white/60 p-2 overflow-y-auto">
           {revealedList.length === 0 ? (
             <p
-              className="h-full flex items-center justify-center text-center font-extrabold text-white text-sm sm:text-base"
+              className="h-full flex items-center justify-center text-center font-extrabold text-white text-base"
               style={{
                 fontFamily: '"Baloo 2", system-ui, sans-serif',
                 textShadow:
@@ -559,7 +559,7 @@ function Index() {
                 <div
                   key={a.id}
                   className="overflow-hidden rounded-xl border-2 border-orange-400 bg-white text-center shadow"
-                  style={{ width: "clamp(44px, 6vw, 70px)" }}
+                  style={{ width: 64 }}
                 >
                   <img
                     src={a.img}
@@ -570,7 +570,7 @@ function Index() {
                     className="leading-tight font-extrabold text-purple-700 uppercase"
                     style={{
                       fontFamily: '"Baloo 2", system-ui, sans-serif',
-                      fontSize: "clamp(8px, 1vw, 11px)",
+                      fontSize: 10,
                     }}
                   >
                     {a.nombre}
@@ -608,7 +608,7 @@ function Index() {
                 className="font-black uppercase leading-none mb-2"
                 style={{
                   fontFamily: '"Fredoka", "Baloo 2", system-ui, sans-serif',
-                  fontSize: "clamp(1.4rem, 5vw, 2.2rem)",
+                  fontSize: 30,
                   color: "#6d28d9",
                   textShadow: "2px 2px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff",
                 }}
@@ -620,7 +620,7 @@ function Index() {
                 <p
                   className="font-extrabold leading-tight mb-3 rounded-2xl px-3 py-2"
                   style={{
-                    fontSize: "clamp(0.85rem, 2.6vw, 1rem)",
+                    fontSize: 15,
                     color: "#9d174d",
                     background: "rgba(255,255,255,0.7)",
                     border: "2px dashed #ec4899",
@@ -634,7 +634,7 @@ function Index() {
               <div className="mb-4">
                 <p
                   className="font-black uppercase text-purple-700 mb-2"
-                  style={{ fontSize: "clamp(0.85rem, 2.5vw, 1rem)" }}
+                  style={{ fontSize: 15 }}
                 >
                   ⚙️ Modo de juego
                 </p>
@@ -645,7 +645,7 @@ function Index() {
                       onClick={() => setMode(m)}
                       className="rounded-full px-4 py-2 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
                       style={{
-                        fontSize: "clamp(0.8rem, 2.4vw, 1rem)",
+                        fontSize: 15,
                         background: mode === m
                           ? "linear-gradient(180deg, #9be36b 0%, #3fa531 100%)"
                           : "linear-gradient(180deg, #d4d4d4 0%, #a3a3a3 100%)",
@@ -667,7 +667,7 @@ function Index() {
                 <div className="mb-4">
                   <p
                     className="font-black uppercase text-purple-700 mb-2"
-                    style={{ fontSize: "clamp(0.85rem, 2.5vw, 1rem)" }}
+                    style={{ fontSize: 15 }}
                   >
                     ⏱ Espera entre animales
                   </p>
@@ -678,9 +678,9 @@ function Index() {
                         onClick={() => setAutoDelay(s)}
                         className="rounded-full font-extrabold transition-transform hover:-translate-y-0.5"
                         style={{
-                          width: "clamp(36px, 8vw, 44px)",
-                          height: "clamp(36px, 8vw, 44px)",
-                          fontSize: "clamp(0.8rem, 2.2vw, 0.95rem)",
+                          width: 42,
+                          height: 42,
+                          fontSize: 14,
                           color: autoDelay === s ? "#fff" : "#475569",
                           background: autoDelay === s
                             ? "linear-gradient(180deg, #7fd0ff 0%, #2b8ee0 100%)"
@@ -705,7 +705,7 @@ function Index() {
                   onClick={() => setConfirmAction(null)}
                   className="rounded-full px-5 py-2.5 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
                   style={{
-                    fontSize: "clamp(0.85rem, 2.5vw, 1rem)",
+                    fontSize: 15,
                     background: "linear-gradient(180deg, #a0a0a0 0%, #737373 100%)",
                     border: "4px solid #ffffff",
                     boxShadow: "0 0 0 3px #525252, 0 5px 0 rgba(0,0,0,0.2)",
@@ -723,7 +723,7 @@ function Index() {
                   }}
                   className="rounded-full px-5 py-2.5 font-extrabold uppercase text-white transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
                   style={{
-                    fontSize: "clamp(0.85rem, 2.5vw, 1rem)",
+                    fontSize: 15,
                     background: "linear-gradient(180deg, #ffb547 0%, #ff7a00 100%)",
                     border: "4px solid #ffffff",
                     boxShadow: "0 0 0 3px #c2410c, 0 5px 0 rgba(0,0,0,0.2)",
