@@ -1,0 +1,35 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Bingo Musical de Animales",
+        "subtitle": "Juego de lotería con sonidos",
+        "description": "Convierte cualquier reunión en una fiesta con un bingo diferente: cada animal llega con su propio sonido y todos juegan.\n\nElige el modo de juego que mejor se adapte a tu grupo y ajusta la espera entre animales para llevar el ritmo que quieras, más rápido para los más aventureros o más pausado para los más pequeños.\n\nLa pantalla permanece encendida mientras juegas, así nadie pierde el hilo de la partida. Los colores alegres y las letras redondeadas hacen que todo sea fácil de leer.\n\nIdeal para familias, aulas, cumpleaños y tardes de juego en casa.\n\nDescárgalo y que empiece la diversión.",
+        "keywords": [
+          "niños",
+          "familia",
+          "infantil",
+          "cartones",
+          "fiesta",
+          "educativo",
+          "preescolar",
+          "mascotas",
+          "granja",
+          "selva",
+          "aprender"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Bingo Musical de Animales",
+        "shortDescription": "Bingo con sonidos de animales, modos de juego y ritmo ajustable para toda la fam",
+        "fullDescription": "Bingo Musical de Animales es un juego de bingo pensado para divertirse en grupo. En lugar de bolas con números, cada turno presenta un animal con su propio sonido, y eso lo hace perfecto para niños, familias y clases.\n\nElige entre distintos modos de juego para adaptar la partida a quienes participan. También puedes ajustar la espera entre animales: un ritmo corto para partidas dinámicas o más tiempo para que los más pequeños encuentren su cartón con calma.\n\nLa pantalla se mantiene activa durante la partida, de modo que nadie tiene que tocarla para que no se apague. El diseño es colorido, con letras redondeadas y fáciles de leer, y la respuesta táctil acompaña cada acción.\n\nUna buena idea para cumpleaños, reuniones familiares, aulas o tardes tranquilas en casa. Los sonidos ayudan a reconocer a los animales y a practicar la atención y la escucha mientras todos se divierten.\n\nInstálalo, reúne a los tuyos y empieza a jugar."
+      }
+    }
+  }
+}
